@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>用爱发电 · coser 模拟经营 5.0</title>
+<style>
+:root{
+  --bg:#faf5f3; --card:#ffffff; --line:#f0e0e4; --main:#e8739a; --main2:#c94d76;
+  --main-deep:#a03060; --gold:#e6a817; --green:#4caf7d; --red:#e05555;
+  --muted:#b8a0a8; --ink:#3d2832; --soft-pink:#fff0f4; --soft-purple:#f5eef8;
+  --shadow:0 2px 12px rgba(200,100,140,.08);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.7;}
+#app{max-width:640px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+
+#statusbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#f8bbd0,#e8739a,#c94d76);color:#fff;padding:12px 16px;font-size:13px;box-shadow:0 2px 12px rgba(200,80,120,.2);}
+#statusbar .row1{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px;font-size:14px;}
+#statusbar .row2{display:flex;gap:6px;flex-wrap:wrap;}
+#statusbar .stat{background:rgba(255,255,255,.2);backdrop-filter:blur(4px);border-radius:20px;padding:3px 10px;white-space:nowrap;font-size:12px;position:relative;transition:transform .3s;}
+#statusbar .stat b{font-size:13px;}
+#statusbar .stat .chg{display:block;font-size:10px;font-weight:700;line-height:1.3;opacity:.95;}
+#statusbar .stat .chg.pos{color:#a5ffb8;}
+#statusbar .stat .chg.neg{color:#ffb3b3;}
+#statusbar .stat.pulse{animation:statPulse .4s ease;}
+@keyframes statPulse{0%{transform:scale(1);}50%{transform:scale(1.08);}100%{transform:scale(1);}}
+
+#main{flex:1;padding:16px;padding-bottom:90px;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow);}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--main-deep);display:flex;align-items:center;gap:6px;}
+.card .sub{color:var(--muted);font-size:13px;margin-bottom:10px;line-height:1.5;}
+
+.btn{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:14px;cursor:pointer;color:var(--ink);transition:all .15s;position:relative;}
+.btn:hover{border-color:var(--main);background:var(--soft-pink);}
+.btn:active{transform:scale(.98);background:#fce4ec;}
+.btn.primary{background:linear-gradient(135deg,#e8739a,#c94d76);color:#fff;border-color:transparent;text-align:center;font-weight:600;box-shadow:0 3px 12px rgba(200,80,120,.25);}
+.btn.primary:hover{opacity:.92;}
+.btn.gold{background:linear-gradient(135deg,#f5c842,#e6a817);color:#fff;border-color:transparent;text-align:center;font-weight:600;box-shadow:0 3px 12px rgba(200,160,20,.2);}
+.btn.danger{color:var(--red);border-color:#f5c6c6;text-align:center;}
+.btn.danger:hover{background:#fff5f5;}
+.btn.success{color:var(--green);border-color:#c8e6c9;text-align:center;}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+.btn .tag{float:right;color:var(--muted);font-size:12px;background:var(--soft-pink);padding:1px 8px;border-radius:10px;}
+.btn .icon{margin-right:6px;}
+.btn.selected{border-color:var(--main);background:var(--soft-pink);box-shadow:0 0 0 2px rgba(232,115,154,.2);}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;}
+.row .btn{flex:1;min-width:120px;text-align:center;}
+
+select,input[type=text]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--ink);margin:5px 0;transition:border-color .2s;}
+select:focus,input:focus{outline:none;border-color:var(--main);}
+label{font-size:13px;color:var(--main-deep);font-weight:600;display:block;margin-top:10px;}
+
+.eventcard{border:2px solid var(--gold);background:linear-gradient(135deg,#fffef5,#fff8e1);}
+
+#log{max-height:220px;overflow-y:auto;background:linear-gradient(180deg,#2d2233,#3d2832);color:#f3e7ea;border-radius:12px;padding:12px;font-size:12.5px;margin-bottom:12px;}
+#log div{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06);}
+#log .pos{color:#a5e8b8;} #log .neg{color:#ffb3b3;} #log .sys{color:#f0d9a0;}
+
+#tabbar{position:fixed;bottom:0;left:0;right:0;max-width:640px;margin:0 auto;display:flex;background:#fff;border-top:1px solid var(--line);z-index:30;box-shadow:0 -2px 12px rgba(0,0,0,.05);}
+#tabbar button{flex:1;border:0;background:none;padding:10px 0 14px;font-size:11px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
+#tabbar button .tico{font-size:18px;}
+#tabbar button.active{color:var(--main2);font-weight:700;}
+
+.ending{background:linear-gradient(160deg,#2d2233,#5c2040,#8b3060);color:#fff;border-radius:18px;padding:30px 22px;text-align:center;box-shadow:0 8px 32px rgba(100,30,60,.3);}
+.ending .big{font-size:24px;font-weight:700;margin:12px 0;color:#ffd9c2;}
+.ending .bonus{color:#ffd966;font-size:15px;margin:8px 0;}
+
+hr{border:0;border-top:1px dashed var(--line);margin:12px 0;}
+.small{font-size:12px;color:var(--muted);}
+.warn{color:var(--red);font-weight:600;} .ok{color:var(--green);font-weight:600;}
+.badge{display:inline-block;background:var(--soft-pink);color:var(--main2);font-size:11px;padding:2px 8px;border-radius:8px;margin-left:4px;}
+.badge.gold{background:#fff8e1;color:#b8860b;}
+.badge.green{background:#e8f5e9;color:#2e7d32;}
+.badge.red{background:#fce4ec;color:#c62828;}
+
+.edge-bar{height:6px;background:#eee;border-radius:3px;margin:4px 0;overflow:hidden;}
+.edge-bar .fill{height:100%;border-radius:3px;transition:width .3s;}
+
+.cost-preview{background:var(--soft-pink);border:1.5px dashed var(--main);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:13px;color:var(--main-deep);font-weight:600;text-align:center;}
+.cost-preview .amount{font-size:18px;color:var(--red);}
+
+@media (max-width:420px){ body{font-size:14px;} .btn{font-size:13px;padding:11px 12px;} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="statusbar"></div>
+  <div id="main"></div>
+  <div id="tabbar"></div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function clamp(x,a,b){ return Math.max(a, Math.min(b, x)); }
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function chance(p){ return Math.random() < p; }
+function fmt(n){ n=Math.round(n); return (n<0?'-':'') + '¥' + Math.abs(n).toLocaleString('zh-CN'); }
+function now(){ return new Date().toLocaleTimeString('zh-CN',{hour12:false}); }
+
+/* ==================== 配置 ==================== */
+const IP = {
+  hot:{name:'高热度',cost:1.0,income:1.0,rep:1.0,wr:0.3,wm:0.6,we:0.1,aud:1.0,collide:0.25,eg:'原神/崩铁/王者/第五人格'},
+  cold:{name:'低热度',cost:1.4,income:0.6,rep:1.5,wr:0.8,wm:0.3,we:-0.1,aud:0.6,collide:0.05,eg:'冷门番剧/小众二游/独立游戏'},
+  special:{name:'特殊类',cost:1.0,income:1.5,rep:0.5,wr:0.3,wm:0.4,we:0.3,aud:1.5,collide:0.15,eg:'争议向/成人向（需分级提示）'},
+};
+const IP_ORDER = ['hot','cold','special'];
+
+const EQUIP = {
+  wig:[
+    {id:'F0',name:'不出假毛',price:0,q:30,dur:Infinity,lead:0,desc:'本色出演',icon:'👤'},
+    {id:'F1',name:'毛坯',price:30,q:40,dur:60,lead:0,desc:'需自己打理',icon:'🧶'},
+    {id:'F2',name:'厂货微修',price:70,q:55,dur:80,lead:0,desc:'基础造型',icon:'✂️'},
+    {id:'F3',name:'毛娘定制',price:250,q:75,dur:100,lead:1,desc:'工期1周',icon:'🎀'},
+    {id:'F4',name:'顶级毛娘定制',price:600,q:88,dur:100,lead:2,desc:'工期2周',icon:'👑'},
+    {id:'F5',name:'反重力喷色',price:1500,q:96,dur:60,lead:2,desc:'极脆弱·不可修复',icon:'🌈',antigrav:true},
+  ],
+  suit:[
+    {id:'C1',name:'厂货（白菜）',price:100,q:45,dur:80,lead:0,desc:'10%色差',icon:'👕'},
+    {id:'C2',name:'一般厂商',price:300,q:62,dur:100,lead:0,desc:'有品控',icon:'👗'},
+    {id:'C3',name:'名家工作室',price:700,q:80,dur:120,lead:1,desc:'工期1周',icon:'🏷️'},
+    {id:'C4',name:'私人定制',price:1500,q:92,dur:120,lead:3,desc:'工期3周',icon:'✨'},
+    {id:'C5',name:'官方授权C服',price:3500,q:98,dur:150,lead:2,desc:'正版·30%抢不到',icon:'🏆',official:true},
+  ],
+  shoes:[
+    {id:'S0',name:'自己的运动鞋',price:0,q:20,dur:Infinity,lead:0,desc:'近景拉胯',icon:'👟'},
+    {id:'S1',name:'万用鞋',price:60,q:50,dur:100,lead:0,desc:'百搭',icon:'🥿'},
+    {id:'S2',name:'角色还原鞋',price:180,q:78,dur:100,lead:0,desc:'角色同款',icon:'👢'},
+    {id:'S3',name:'定制还原鞋',price:450,q:93,dur:100,lead:1,desc:'工期1周',icon:'💎'},
+  ],
+  prop:[
+    {id:'D0',name:'无道具',price:0,q:0,dur:Infinity,lead:0,desc:'适合无道具角色',icon:'🚫'},
+    {id:'D1',name:'厂货道具',price:50,q:40,dur:100,lead:0,desc:'塑料感',icon:'🔫'},
+    {id:'D2',name:'手工定制道具',price:250,q:72,dur:100,lead:1,desc:'工期1周',icon:'🗡️'},
+    {id:'D3',name:'私人开模定制',price:900,q:93,dur:100,lead:2,desc:'工期2周',icon:'⚔️'},
+    {id:'D4',name:'机关道具',price:1800,q:98,dur:100,lead:2,desc:'可动/发光·5%故障',icon:'🤖',mecha:true},
+  ],
+};
+const SLOT_META = {wig:'假毛',suit:'C服',shoes:'鞋子',prop:'道具'};
+const SLOT_ORDER = ['wig','suit','shoes','prop'];
+const SLOT_ICON = {wig:'💇',suit:'👗',shoes:'👠',prop:'🎭'};
+const DEFAULT_Q = {wig:30,suit:25,shoes:20,prop:0};
+const DUR_COST = {wig:5,suit:5,shoes:3,prop:3};
+
+const MAKEUP = [
+  {id:'M0',name:'素颜',fee:0,q:20,icon:'🧴'},
+  {id:'M1',name:'自己化',fee:10,q:0,self:true,icon:'🪞'},
+  {id:'M2',name:'普通妆娘',fee:80,q:70,icon:'💄'},
+  {id:'M3',name:'知名妆娘',fee:250,q:88,icon:'💋'},
+  {id:'M4',name:'顶级妆娘/特效',fee:500,q:96,icon:'🎭'},
+];
+const MAKEUP_SKILL_Q = [40,50,60,75];
+
+const PHOTO = [
+  {name:'自拍/路人',fee:0,beauty:0,icon:'🤳'},
+  {name:'新手摄影师',fee:30,beauty:5,icon:'📷'},
+  {name:'成熟摄影师',fee:100,beauty:12,icon:'📸'},
+  {name:'知名摄影师',fee:300,beauty:18,icon:'🎬'},
+  {name:'大佬摄影师',fee:500,beauty:25,icon:'🏅'},
+];
+
+const SHOOT = [
+  {id:'self',name:'自拍',fee:0,min:1,max:1,capBeauty:60,desc:'免费练手',icon:'🤳'},
+  {id:'con',name:'场照',fee:30,min:1,max:2,desc:'漫展·社交事件',icon:'🎪'},
+  {id:'studio',name:'棚拍',fee:200,min:2,max:2,desc:'稳定·不受天气影响',icon:'🏠'},
+  {id:'outdoor',name:'外景',fee:50,min:1,max:3,desc:'受天气影响',icon:'🌳',outdoor:true},
+  {id:'room',name:'私房',fee:250,min:2,max:2,edge:40,desc:'擦边+40·争议+15%',icon:'🔒'},
+];
+
+/* ★ 动作系统（替代原擦边pose） ★ */
+const ACTIONS = [
+  {id:'restore',name:'还原立绘',icon:'📐',restoreMod:7,beautyMod:3,edgeAdd:0,desc:'+7还原 +3美丽',shootPay:0,fansMult:1.0,incomeMult:1.0},
+  {id:'charm',name:'突出魅力',icon:'✨',restoreMod:3,beautyMod:7,edgeAdd:0,desc:'+3还原 +7美丽',shootPay:0,fansMult:1.0,incomeMult:1.0},
+  {id:'bold',name:'大幅度动作',icon:'🔥',restoreMod:-5,beautyMod:15,edgeAdd:35,desc:'-5还原 +15美丽 +35擦边',shootPay:50,fansMult:1.0,incomeMult:1.0},
+  {id:'abstract',name:'抽象创作',icon:'🎨',restoreMod:-7,beautyMod:3,edgeAdd:0,desc:'-7还原 +3美丽 · 涨粉加成',shootPay:0,fansMult:1.5,incomeMult:1.15},
+];
+
+const PLATFORMS = [
+  {id:'weibo',name:'微博',desc:'高方差',icon:'📱'},
+  {id:'xhs',name:'小红书',desc:'看美丽度',icon:'📕'},
+  {id:'bcy',name:'半次元',desc:'看还原度·口碑+2',icon:'🎨'},
+  {id:'bili',name:'B站',desc:'慢热长尾',icon:'📺'},
+];
+const INCOME = [
+  {min:0,max:49,weibo:[15,40],xhs:[25,50],bcy:[10,25],bili:[10,20]},
+  {min:50,max:69,weibo:[60,180],xhs:[100,250],bcy:[50,120],bili:[40,100]},
+  {min:70,max:84,weibo:[200,500],xhs:[300,600],bcy:[150,350],bili:[120,300]},
+  {min:85,max:94,weibo:[500,1000],xhs:[600,1200],bcy:[350,700],bili:[300,600]},
+  {min:95,max:100,weibo:[1000,2500],xhs:[1200,3000],bcy:[700,1500],bili:[600,1200]},
+];
+const WEATHER = [
+  {name:'晴天',p:0.35,beauty:0,icon:'☀️'},
+  {name:'阴天',p:0.25,beauty:-5,icon:'☁️'},
+  {name:'黄金光线',p:0.15,beauty:10,god:true,icon:'🌅'},
+  {name:'雨天',p:0.15,rain:true,icon:'🌧️'},
+  {name:'大风',p:0.10,wind:true,icon:'💨'},
+];
+function rollWeather(){ let r=Math.random(),acc=0; for(const w of WEATHER){acc+=w.p;if(r<=acc)return w;} return WEATHER[0]; }
+
+const ENDINGS = [
+  {id:'E-01',name:'用爱发电（真结局）',type:'good',bonus:500,icon:'💖'},
+  {id:'E-02',name:'职业 coser',type:'good',bonus:150,icon:'🌟'},
+  {id:'E-03',name:'圈内传说',type:'good',bonus:150,icon:'👑'},
+  {id:'E-04',name:'平凡但快乐',type:'mid',bonus:100,icon:'🌤️'},
+  {id:'E-05',name:'半退圈',type:'mid',bonus:100,icon:'🚪'},
+  {id:'E-06',name:'佛系玩家',type:'mid',bonus:50,icon:'🍵'},
+  {id:'E-07',name:'用爱发不了电',type:'bad',bonus:50,icon:'💸'},
+  {id:'E-08',name:'退圈保平安',type:'bad',bonus:50,icon:'🏳️'},
+  {id:'E-09',name:'社会性死亡',type:'bad',bonus:50,icon:'💀'},
+  {id:'D-01',name:'金丝笼',type:'dark',bonus:50,icon:'🕳️'},
+  {id:'D-02',name:'沉默',type:'dark',bonus:50,icon:'🤐'},
+  {id:'D-03',name:'以贷养贷',type:'dark',bonus:50,icon:'📉'},
+  {id:'D-04',name:'惊弓之鸟',type:'dark',bonus:50,icon:'🐦'},
+  {id:'R-01',name:'断尾',type:'rescue',bonus:150,icon:'🦎'},
+  {id:'R-02',name:'反击',type:'rescue',bonus:150,icon:'⚡'},
+  {id:'R-03',name:'止损',type:'rescue',bonus:150,icon:'🛑'},
+  {id:'R-04',name:'安全屋',type:'rescue',bonus:150,icon:'🏠'},
+];
+function endingById(id){ return ENDINGS.find(e=>e.id===id); }
+
+/* ==================== 存档 ==================== */
+const KEY_SLOTS='yafd_slots', KEY_META='yafd_meta', KEY_AUTO='yafd_auto'; // ★ 5.0：自动档独立key，不再覆盖存档1
+function loadMeta(){ try{const m=JSON.parse(localStorage.getItem(KEY_META))||{points:0,rescues:[],talent:false};if(!Array.isArray(m.endings))m.endings=[];return m;}catch(e){return{points:0,rescues:[],talent:false,endings:[]};} }
+function saveMeta(m){ try{localStorage.setItem(KEY_META,JSON.stringify(m));}catch(e){} }
+function metaStartMoney(){ const m=loadMeta(); return 3000+Math.min(500,Math.floor(m.points/100)*100); }
+
+/* ==================== 新游戏 ==================== */
+function newGame(dir,name){
+  const meta=loadMeta();
+  return {
+    week:1, money:metaStartMoney(), fans:0, rep:70, mood:60, edge:0, platformRisk:0,
+    baseBeauty:30,
+    characters:[{id:0,name,dir,eq:{wig:[],suit:[],shoes:[],prop:[]},active:{wig:null,suit:null,shoes:null,prop:null}}], // ★ 5.0：仓库制初始结构
+    charSeq:1, itemSeq:1, lastDir:dir,
+    cumIncome:0, cumSpend:0,
+    makeupSkill:0, makeupCount:0, handSkill:false, postSkill:false,
+    consec95:0, consec90:0,
+    shootCount:0, mainUsed:false,
+    photos:[], works:[], pendingSales:[], pendingOrders:[],
+    debt:0, loansUsed:0, parentsUsed:0, commercialCount:0,
+    samePlatform:null, samePlatformStreak:0, lastRolePub:null, sameRoleStreak:0,
+    rolePub:{}, roleHigh:{}, circleRep:{},
+    buffs:{nextShootFree:false,nextBuyDiscount:0,nextBeautyBonus:0,nextMakeupFree:false},
+    chain:null, prompt:null, cooldown:{}, flags:{}, noWayOut:false, talent:meta.talent, countedEndings:[], afterlife:false, afterlifeShown:[],
+    log:[], initialized:false, ended:false,
+    prevMoney:0, prevFans:0, prevRep:0, prevMood:0,
+  };
+}
+
+let S=null, view='title', pickedDir=null;
+let shopCharId=0; // ★ 修复：记住商店选中的角色
+let usedCharId=0; // ★ 修复：记住二手市场选中的角色（显示价格与实际扣款一致）
+
+/* ==================== 工具 ==================== */
+function log(msg,cls){ S.log.unshift({t:now(),msg,cls:cls||''}); if(S.log.length>200)S.log.pop(); }
+function notice(title,body){ S.prompt={title,body,buttons:[{label:'✅ 知道了',fn:'dismissPrompt()'}]}; }
+function dismissPrompt(){ S.prompt=null; render(); }
+
+/* ==================== 核心公式 ==================== */
+function stageName(w){ return w<=50?'大一':w<=100?'大二':w<=150?'大三':'大四'; }
+function makeupQuality(mid){ const m=MAKEUP.find(x=>x.id===mid); return m.self?MAKEUP_SKILL_Q[S.makeupSkill]:m.q; }
+function edgeLevel(edge){ return edge>=60?3:edge>=40?2:edge>=1?1:0; }
+function edgeScore(edge){ return edgeLevel(edge)*30; }
+function edgeMult(edge){ return [1,1.3,1.8,2.5][edgeLevel(edge)]; }
+
+function calcRestore(sel,charName){
+  const base=0.20*sel.wig+0.25*sel.makeup+0.30*sel.suit+0.10*sel.shoes+0.15*sel.prop;
+  let mod=0;
+  if(S.mood>=80) mod+=5;
+  else if(S.mood>=50) mod+=0;
+  else if(S.mood>=30) mod-=5;
+  else mod-=15;
+  if(sel.anyLowDur) mod-=8;
+  if(sel.allCustom) mod+=3;
+  if(sel.emotionMax) mod+=3;
+  if(S.circleRep[charName]) mod+=3;
+  if(S.flags.nextRestorePenalty) mod-=10;
+  if(sel.actionRestoreMod) mod+=sel.actionRestoreMod;
+  return clamp(Math.round(base+mod),0,100);
+}
+function calcBeauty(sel,restore){
+  let b=restore*0.4+sel.photographer+sel.post+(sel.env||0)+(sel.actionBeautyMod||0)+rnd(-5,5);
+  if(sel.capBeauty) b=Math.min(b,sel.capBeauty);
+  return clamp(Math.round(b),0,100);
+}
+function calcQ(restore,beauty,edge,dir){ const ip=IP[dir]; return clamp(Math.round(restore*ip.wr+beauty*ip.wm+edgeScore(edge)*ip.we),0,100); }
+function incomeBand(q){ return INCOME.find(b=>q>=b.min&&q<=b.max); }
+function fansGain(q,dir,fansMult){ const ip=IP[dir]; let g=q*0.8*ip.aud*(fansMult||1); if(S.rep>=70)g*=1.1; return Math.max(0,Math.round(g)); }
+
+/* ==================== 装备辅助 ==================== */
+function charById(id){ return S.characters.find(c=>c.id===id); }
+function slotTierIndex(slot,id){ return EQUIP[slot].findIndex(e=>e.id===id); }
+function newItem(slot,def,price){ return {uid:'i'+(S.itemSeq++),slot,tier:def.id,name:def.name,q:def.q,dur:def.dur,maxDur:def.dur,emotion:0,paid:price,official:def.official,antigrav:def.antigrav,mecha:def.mecha}; } // ★ 5.0：装备实例带唯一uid
+function ownedCount(ch,slot,tierId){ return (ch.eq[slot]||[]).filter(it=>it.tier===tierId).length; } // ★ 5.0：已拥有x套
+function sellPrice(item,mode){
+  const ratio=mode==='quick'?0.5:mode==='normal'?0.7:mode==='high'?0.9:0.6;
+  const dp=(item.maxDur===Infinity)?1:item.dur/item.maxDur;
+  const dm=dp>=1?1:dp>=0.5?0.7:dp>=0.2?0.4:0.15;
+  return Math.round((item.paid||0)*ratio*dm);
+}
+
+/* ==================== 渲染 ==================== */
+function renderStatus(){
+  const el=$('statusbar');
+  if(!S){el.innerHTML='';return;}
+  const lv=edgeLevel(S.edge);
+  const edgeTag=lv>0?'<span class="stat" style="background:rgba(255,80,80,.35)">🔥 擦边Lv.'+lv+'</span>':'';
+  
+  // 本周变化量（常驻显示具体增减金额，资金带¥与千分位）
+  const dMoney=S.money-S.prevMoney;
+  const dFans=S.fans-S.prevFans;
+  const dRep=S.rep-S.prevRep;
+  const dMood=S.mood-S.prevMood;
+  
+  function chgHtml(d,isMoney){
+    if(d===0)return'';
+    const cls=d>0?'pos':'neg';
+    const num=isMoney?((d>0?'+':'')+fmt(d)):((d>0?'+':'-')+Math.abs(d).toLocaleString());
+    return '<span class="chg '+cls+'">本周 '+num+'</span>';
+  }
+  
+  el.innerHTML=
+    '<div class="row1"><span>📅 第'+S.week+'周 · '+stageName(S.week)+'</span><span>🎭 角色×'+S.characters.length+'</span></div>'+
+    '<div class="row2">'+
+      '<span class="stat'+(dMoney!==0?' pulse':'')+'">💰资金 <b>'+fmt(S.money)+'</b>'+chgHtml(dMoney,true)+'</span>'+
+      '<span class="stat'+(dFans!==0?' pulse':'')+'">⭐粉丝 <b>'+S.fans.toLocaleString()+'</b>'+chgHtml(dFans,false)+'</span>'+
+      '<span class="stat'+(dRep!==0?' pulse':'')+'">💬口碑 <b>'+S.rep+'</b>'+chgHtml(dRep,false)+'</span>'+
+      '<span class="stat'+(dMood!==0?' pulse':'')+'">💗心态 <b>'+S.mood+'</b>'+chgHtml(dMood,false)+'</span>'+
+      edgeTag+
+    '</div>';
+}
+function renderTabs(){
+  const bar=$('tabbar');
+  if(!S||view==='title'||view==='create'||view==='ending'){bar.innerHTML='';return;}
+  const tabs=[['week','📋','本周'],['shop','🛍️','置装'],['shoot','📸','拍摄'],['publish','📤','发布'],['market','🔄','市场'],['me','👤','我的']];
+  bar.innerHTML=tabs.map(t=>'<button class="'+(view===t[0]?'active':'')+'" onclick="go(\''+t[0]+'\')"><span class="tico">'+t[1]+'</span>'+t[2]+'</button>').join('');
+}
+function logBox(){
+  let h='<div id="log">';
+  (S.log||[]).slice(0,50).forEach(l=>{h+='<div class="'+l.cls+'">['+l.t+'] '+l.msg+'</div>';});
+  return h+'</div>';
+}
+function go(v){ if(S&&S.ended)return; view=v; render(); }
+function setMain(html){ $('main').innerHTML=html; }
+function render(){
+  renderStatus(); renderTabs();
+  if(view==='title'){renderTitle();return;}
+  if(view==='create'){renderCreate();return;}
+  if(view==='gallery'){renderGallery();return;} // ★ 5.0：图鉴不依赖存档，需在无存档时也可打开
+  if(!S){renderTitle();return;}
+  if(view==='ending'){renderEnding();return;}
+  const cards={week:renderWeek,shop:renderShop,shoot:renderShoot,publish:renderPublish,market:renderMarket,me:renderMe};
+  (cards[view]||renderWeek)();
+  autosave();
+}
+
+/* ==================== 标题/开局 ==================== */
+function renderTitle(){
+  const meta=loadMeta(),slots=loadSlots(),auto=loadAutoRaw();
+  let saved='';
+  if(auto)saved+='<button class="btn" onclick="loadAuto()">🕒 自动存档 <span class="tag">第'+auto.week+'周 · 角色×'+(auto.characters||[]).length+'</span></button>';
+  for(let i=0;i<3;i++){if(slots[i])saved+='<button class="btn" onclick="loadSlot('+i+')">📂 存档 '+(i+1)+' <span class="tag">第'+slots[i].week+'周 · 角色×'+(slots[i].characters||[]).length+'</span></button>';}
+  const galCount=(meta.endings||[]).length;
+  setMain(
+    '<div class="card" style="text-align:center;padding:36px 20px;">'+
+      '<div style="font-size:42px;margin-bottom:8px;">💖</div>'+
+      '<h1 style="margin:0 0 4px;color:var(--main2);font-size:26px;">用爱发电</h1>'+
+      '<div class="sub">coser 新人模拟经营 · 用爱发电，直到发不了电</div>'+
+      '<div class="sub">🏆 传承点数 <b style="color:var(--gold)">'+meta.points+'</b>'+(meta.talent?' · ✨天赋「灵感」已解锁':'')+'</div>'+
+    '</div>'+
+    '<button class="btn primary" onclick="view=\'create\';render()">✨ 开始新周目</button>'+
+    '<button class="btn" onclick="view=\'gallery\';render()">🏆 结局图鉴 '+galCount+'/'+(ENDINGS.length+1)+'</button>'+
+    (saved?'<div class="card"><h3>📂 继续游戏</h3>'+saved+'</div>':'')+
+    '<div class="card"><div class="small">💡 <b>玩法提示</b>：建角色 → 配装备 → 拍摄 → 发布变现<br>📋 月初+¥2000生活费，每周-¥350生活成本<br>🏆 真结局：连续5次还原度≥95<br>🔥 擦边度每周自然衰减-5</div></div>'
+  );
+}
+function renderCreate(){
+  setMain(
+    '<div class="card"><h3>🎭 创建你的第一个角色</h3>'+
+      '<label>✏️ 角色名（自由输入）</label><input id="char_name" placeholder="例如：雷电将军 / 闻人翊悬 / 2B ...">'+
+      '<label>📂 选择IP方向</label>'+
+      IP_ORDER.map(k=>'<button class="btn" onclick="startWithDir(\''+k+'\')"><span class="icon">'+(k==='hot'?'🔥':k==='cold'?'❄️':'⚡')+'</span><b>'+IP[k].name+'</b><br><span class="small">成本×'+IP[k].cost+' · 收益×'+IP[k].income+' · '+IP[k].eg+'</span></button>').join('')+
+    '</div>'
+  );
+}
+/* ★ 5.0：结局图鉴 ★ */
+const GALLERY_COND={'E-01':'连续5次拍摄还原度≥95','E-02':'粉丝≥10000 且 商单≥10','E-03':'口碑≥80 且 粉丝≥5000','E-04':'第200周毕业且心态≥60','E-05':'≥150周主动选择半退圈','E-06':'第200周毕业且心态<60','E-07':'资金≤0且无任何出路','E-08':'心态≤0','E-09':'口碑≤-50','D-01':'好心人链顺从满4次','D-02':'盗图隐忍满4周或心态崩','D-03':'负债≥5000时再次借款','D-04':'跟踪狂链蹲点时退缩','R-01':'好心人收网阶段拒绝','R-02':'盗图起诉胜诉','R-03':'还清全部校园贷','R-04':'跟踪狂蹲点时报警/告知室友','H-01':'跨周目集齐R-01~R-04'};
+function renderGallery(){
+  const meta=loadMeta();const got=meta.endings||[];
+  const list=ENDINGS.concat([{id:'H-01',name:'致每一个用爱发电的人',type:'hidden',icon:'✨'}]);
+  const tn={good:'🌟好',mid:'🌤️中',bad:'💀坏',dark:'🕳️黑暗',rescue:'🛟自救',hidden:'✨隐藏'};
+  let html='<div class="card"><h3>🏆 结局图鉴 '+got.length+'/'+list.length+'</h3><div class="sub">跨周目收集所有结局；未达成的结局显示为剪影</div>';
+  list.forEach(e=>{
+    const has=got.includes(e.id);
+    html+='<div class="sub" style="border-top:1px dashed var(--line);padding-top:6px;margin-top:6px">'+(has?(e.icon+' <b>'+e.name+'</b> <span class="badge">'+tn[e.type]+'</span><br><span class="small">达成条件：'+(GALLERY_COND[e.id]||'')+'</span>'):'🌫️ <b>？？？</b> <span class="badge">'+tn[e.type]+'</span><br><span class="small">尚未达成</span>')+'</div>';
+  });
+  html+='</div><button class="btn" onclick="view=\'title\';render()">↩️ 返回主菜单</button>';
+  setMain(html);
+}
+function startWithDir(dir){
+  const name=(document.getElementById('char_name').value||'').trim();
+  if(!name){alert('请先输入角色名');return;}
+  if(dir==='special'&&!confirm('⚠️ 特殊类为「争议向/成人向」内容，仅限成年人体验。是否继续？'))return;
+  startGame(dir,name);
+}
+function startGame(dir,name){
+  S=newGame(dir,name);
+  S.prevMoney=S.money;S.prevFans=0;S.prevRep=70;S.prevMood=60;
+  view='week';
+  log('🎬 开局：「'+name+'」（'+IP[dir].name+'），初始资金 '+fmt(S.money),'sys');
+  log('📋 月初+¥2000生活费，每周-¥350生活成本','sys');
+  newWeek();
+  render();
+}
+
+/* ==================== 存档 ==================== */
+function loadSlots(){
+  try{
+    let slots=JSON.parse(localStorage.getItem(KEY_SLOTS))||[null,null,null];
+    if(!Array.isArray(slots))slots=[null,null,null];
+    slots=slots.map(s=>(s&&Array.isArray(s.characters))?s:null);
+    return slots;
+  }catch(e){return[null,null,null];}
+}
+function autosave(){if(!S||S.ended)return;try{localStorage.setItem(KEY_AUTO,JSON.stringify(S));}catch(e){}} // ★ 5.0：自动档独立存储
+function saveSlot(i){const slots=loadSlots();slots[i]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(KEY_SLOTS,JSON.stringify(slots));}catch(e){}log('💾 已保存到存档'+(i+1),'sys');render();}
+function loadSlot(i){const slots=loadSlots();if(!slots[i])return;S=migrateSave(slots[i]);view='week';log('📂 读取存档'+(i+1),'sys');render();}
+function loadAuto(){const s=loadAutoRaw();if(!s)return;S=migrateSave(s);view='week';log('📂 读取自动存档','sys');render();}
+function loadAutoRaw(){try{const s=JSON.parse(localStorage.getItem(KEY_AUTO));return (s&&Array.isArray(s.characters))?s:null;}catch(e){return null;}}
+function migrateSave(s){
+  // ★ 5.0：把旧版「单件装备」存档迁移为仓库制（数组+uid+active），并补全新字段
+  if(!s||!Array.isArray(s.characters))return s;
+  s.itemSeq=s.itemSeq||1;
+  s.characters.forEach(ch=>{
+    if(!ch.active)ch.active={wig:null,suit:null,shoes:null,prop:null};
+    SLOT_ORDER.forEach(slot=>{
+      const v=ch.eq[slot];
+      if(Array.isArray(v)){v.forEach(it=>{if(it&&!it.uid)it.uid='i'+(s.itemSeq++);});}
+      else{ch.eq[slot]=v?[v]:[];if(v&&!v.uid)v.uid='i'+(s.itemSeq++);}
+      if(ch.active[slot]&&!ch.eq[slot].find(it=>it.uid===ch.active[slot]))ch.active[slot]=null;
+      if(!ch.active[slot]&&ch.eq[slot].length)ch.active[slot]=ch.eq[slot][0].uid;
+    });
+  });
+  if(!Array.isArray(s.afterlifeShown))s.afterlifeShown=[];
+  if(typeof s.afterlife!=='boolean')s.afterlife=false;
+  return s;
+}
+
+/* ==================== 周循环 ==================== */
+function newWeek(){
+  if(S.initialized){S.week++;}
+  S.initialized=true;
+  S.mainUsed=false;S.shootCount=0;
+
+  // 记录上周数值用于显示变化
+  S.prevMoney=S.money;S.prevFans=S.fans;S.prevRep=S.rep;S.prevMood=S.mood;
+
+  /* ★ 新生活费模式：月初+2000，每周-350 ★ */
+  if(S.week%4===1){
+    S.money+=2000;
+    log('💰 月初生活费到账 +¥2000','pos');
+  }
+  S.money-=350;
+  log('🍜 本周生活成本 -¥350','sys');
+
+  /* 擦边度每周自然衰减5点 */
+  if(S.edge>0){
+    const oldLv=edgeLevel(S.edge);
+    S.edge=clamp(S.edge-5,0,100);
+    const newLv=edgeLevel(S.edge);
+    if(S.edge===0){
+      log('✨ 擦边标签完全淡化，你成功洗白了！','pos');
+    }else if(newLv<oldLv){
+      log('🔥 擦边度衰减：Lv.'+oldLv+' → Lv.'+newLv+'（'+S.edge+'/100）','sys');
+    }
+  }
+
+  /* ★ 5.0：漫展季（第25周起每25周一次） ★ */
+  S.flags.conWeek=(S.week%25===0);
+  if(S.flags.conWeek){
+    log('🎪 漫展季来临！本周拍摄场照：出片+1套、集邮/撞cos概率大增，场照作品发布时流量×1.5','sys');
+    notice('🎪 漫展季','本周是漫展周！拍摄场照有流量加持：出片+1套、更容易被集邮与撞cos，本周拍的场照发布时收益与涨粉×1.5！');
+  }
+
+  resolveSales();
+  resolveOrders();
+  /* ★ 偷脸链：连续隐忍每周推进（每周-8心态，4周后「沉默」） ★ */
+  if(S.flags.tlSuffer){
+    S.flags.tlSufferWeeks=(S.flags.tlSufferWeeks||0)+1;
+    S.mood=clamp(S.mood-8,0,100);
+    log('😶 盗图隐忍第'+S.flags.tlSufferWeeks+'周：心态-8','neg');
+    if(S.mood<=0||S.flags.tlSufferWeeks>=4){
+      S.flags.tlSuffer=false;
+      triggerEnding('D-02');
+      return;
+    }
+    if(S.flags.tlEvidence&&!S.prompt){
+      S.prompt={title:'⚖️ 反击机会',body:'你还在隐忍盗图者（第'+S.flags.tlSufferWeeks+'/4周）。你手上有公证存证，可以起诉。',buttons:[
+        {label:'⚡ 发起诉讼（-¥2000，胜率80%）',fn:'tlSue()'},
+        {label:'😶 继续隐忍',fn:'tlContinue()'},
+      ]};
+    }
+  }
+  if(S.debt>0){
+    const repay=Math.min(50,S.debt);
+    if(S.money>=repay){S.money-=repay;S.debt-=repay;}
+    else{S.mood=clamp(S.mood-8,0,100);log('📞 还不上债，催收电话：心态-8','neg');}
+    if(S.loansUsed>=2){S.debt+=Math.round(S.debt*0.15);}
+    if(S.debt<=0&&S.loansUsed>=1){S.debt=0;triggerEnding('R-03');return;}
+  }
+  if(S.money<100){S.lowFundWeeks=(S.lowFundWeeks||0)+1;}else{S.lowFundWeeks=0;}
+  checkFailures();
+  if(S.ended)return;
+  if(S.week>=200){graduate();return;}
+  rollAmbientEvent();
+}
+function endWeek(){
+  if(S.ended)return;
+  if(!S.mainUsed&&!confirm('本周还没用主行动（拍摄/发布/休息），确定直接结束吗？'))return;
+  log('—— 第'+S.week+'周结束 ——','sys');
+  newWeek();
+  render();
+}
+function resolveOrders(){
+  const still=[];
+  for(const o of S.pendingOrders){
+    o.weeksLeft--;
+    if(o.weeksLeft<=0){
+      const ch=charById(o.charId);
+      if(ch){
+        ch.eq[o.slot].push(o.item); // ★ 5.0：到货直接入仓库，不再顶替
+        ch.active[o.slot]=o.item.uid;
+        log('📦 '+o.item.name+' 到货！已存入「'+ch.name+'」的装备仓库并选用','pos');
+      }
+    }else still.push(o);
+  }
+  S.pendingOrders=still;
+}
+
+/* ==================== 失败/毕业/好结局 ==================== */
+function checkFailures(){
+  if(S.ended)return;
+  if(S.mood<=0){triggerEnding('E-08');return;}
+  if(S.rep<=-50){triggerEnding('E-09');return;}
+  if(S.money<=0){
+    const canBorrow=S.parentsUsed<3||S.loansUsed<1;
+    const canSell=S.characters.some(c=>SLOT_ORDER.some(s=>(c.eq[s]||[]).some(it=>!it.borrowed))); // ★ 5.0：仓库制适配（借用C服不算出路）
+    if(!canBorrow&&!canSell&&S.photos.length===0){S.noWayOut=true;triggerEnding('E-07');return;}
+    if(!S.prompt){
+      const btns=[
+        {label:'🏦 借校园贷（+¥500，每周还¥50）',fn:'debtBorrow()'},
+        {label:'📦 卖装备救急',fn:'S.prompt=null;go(\'market\')'},
+      ];
+      if(S.parentsUsed<3)btns.push({label:'👨‍👩‍👧 找父母要（+¥300，心态-5，剩'+(3-S.parentsUsed)+'次）',fn:'debtParents()'}); // ★ 5.0：次数用完不再显示
+      S.prompt={title:'💸 资金见底',body:'你现在'+(S.money<0?'负债'+fmt(-S.money):'身无分文')+'，怎么办？',buttons:btns};
+    }
+  }
+}
+function debtBorrow(){
+  if(S.debt>=5000){S.flags.newLoanWhileDebt=true;S.prompt=null;triggerEnding('D-03');return;}
+  S.money+=500;S.debt+=500;S.loansUsed++;S.prompt=null;
+  log('🏦 借了校园贷 +¥500（每周自动还¥50）','neg');render();
+}
+function debtParents(){
+  if(S.parentsUsed>=3)return;
+  S.money+=300;S.mood=clamp(S.mood-5,0,100);S.parentsUsed++;S.prompt=null;
+  log('👨‍👩‍👧 找父母要了¥300，心态-5','neg');render();
+}
+function graduate(){if(S.mood>=60)triggerEnding('E-04');else triggerEnding('E-06');}
+function checkGoodEndings(){
+  if(S.ended)return;
+  if(S.consec95>=5){triggerEnding('E-01');return;}
+  if(S.fans>=10000&&S.commercialCount>=10){triggerEnding('E-02');return;}
+  if(S.rep>=80&&S.fans>=5000){triggerEnding('E-03');return;}
+}
+
+/* ==================== 结局 ==================== */
+function triggerEnding(id){
+  const e=endingById(id);
+  if(!e||S.ended)return;
+  /* ★ 5.0：继续游玩后再触发的结局 → 「另一种人生」特殊卡（不计传承、不结束、同结局只弹一次） ★ */
+  if(S.afterlife&&e.type!=='rescue'){
+    if((S.afterlifeShown||[]).includes(e.id))return;
+    (S.afterlifeShown||(S.afterlifeShown=[])).push(e.id);
+    S.ending=e;view='ending';
+    log('🌫️ 另一种人生：与结局「'+e.name+'』擦肩而过','sys');
+    render();return;
+  }
+  if(e.type==='rescue'){
+    const meta=loadMeta();
+    const pts=Math.floor(S.fans/100)+Math.floor(S.cumIncome/500)+e.bonus;
+    meta.points+=pts;
+    if(!meta.rescues.includes(e.id))meta.rescues.push(e.id);
+    const all=['R-01','R-02','R-03','R-04'];
+    if(all.every(r=>meta.rescues.includes(r))&&!meta.rescues.includes('H-01')){
+      meta.rescues.push('H-01');meta.points+=500;
+      log('🏆 集齐全部自救结局！隐藏结局「致每一个用爱发电的人」+500','pos');
+    }
+    saveMeta(meta);
+    S.chain=null;S.prompt=null;
+    const meta2=loadMeta();if(!meta2.endings.includes(e.id)){meta2.endings.push(e.id);saveMeta(meta2);} // ★ 5.0：图鉴记录
+    log('🏅 达成自救结局「'+e.name+'」！传承点数+'+pts,'pos');
+    render();return;
+  }
+  S.ended=true;S.ending=e;
+  let bonus=e.bonus;
+  if(e.id==='E-01'&&S.lastDir==='cold')bonus=Math.round(bonus*1.5);
+  const pts=Math.floor(S.fans/100)+Math.floor(S.cumIncome/500)+bonus;
+  // 同一结局只计一次传承（防止「继续游玩」后重复刷分）
+  if(!(S.countedEndings||[]).includes(e.id)){
+    const meta=loadMeta();
+    meta.points+=pts;
+    if(e.id==='E-01')meta.talent=true;
+    if(!meta.endings)meta.endings=[];if(!meta.endings.includes(e.id))meta.endings.push(e.id); // ★ 5.0：图鉴记录
+    saveMeta(meta);
+    (S.countedEndings||(S.countedEndings=[])).push(e.id);
+  }
+  S.gainPoints=pts;S.bonus=bonus;
+  view='ending';
+  log('【结局】'+e.name+'（传承+'+bonus+'）','sys');
+  render();
+}
+function renderEnding(){
+  const e=S.ending;
+  if(S.afterlife&&!S.ended){
+    // ★ 5.0：「另一种人生」特殊结局卡
+    setMain(
+      '<div class="ending">'+
+        '<div style="font-size:36px;margin-bottom:8px;">🌫️</div>'+
+        '<div class="small" style="color:#ffd9c2">另一种人生</div>'+
+        '<div class="big">'+(e.icon||'')+' '+e.name+'</div>'+
+        '<div class="sub" style="color:#e8d5d9">也许当时作出不一样的选择，结果会不一样吧。</div>'+
+        '<div class="small" style="color:#e8d5d9">第'+S.week+'周 · 这个结局与你擦肩而过，不计入传承</div>'+
+      '</div>'+
+      '<button class="btn primary" onclick="continuePlay()">▶️ 继续游玩</button>'+
+      '<button class="btn" onclick="newRun()">🔄 开启新周目</button>'+
+      '<button class="btn" onclick="S=null;view=\'title\';render()">🏠 返回主菜单</button>'
+    );
+    return;
+  }
+  const tn={good:'🌟 好结局',mid:'🌤️ 中性结局',bad:'💀 坏结局',dark:'🕳️ 黑暗结局',rescue:'🛟 自救结局'};
+  setMain(
+    '<div class="ending">'+
+      '<div style="font-size:36px;margin-bottom:8px;">'+(e.icon||'🎬')+'</div>'+
+      '<div class="small" style="color:#ffd9c2">'+tn[e.type]+'</div>'+
+      '<div class="big">'+e.name+'</div>'+
+      '<div class="small" style="color:#e8d5d9">第'+S.week+'周 · '+stageName(S.week)+' · 粉丝'+S.fans.toLocaleString()+' · 口碑'+S.rep+'</div>'+
+      '<div class="bonus">🏆 传承加成 +'+S.bonus+'</div>'+
+      '<div class="small" style="color:#e8d5d9">本局获得传承点数 '+S.gainPoints+' · 累计 '+loadMeta().points+'</div>'+
+    '</div>'+
+    '<button class="btn primary" onclick="newRun()">🔄 开启新周目（保留传承点数）</button>'+
+    '<button class="btn success" onclick="continuePlay()">▶️ 继续游玩（不计入新结局）</button>'+
+    '<button class="btn" onclick="S=null;view=\'title\';render()">🏠 返回主菜单</button>'
+  );
+}
+function continuePlay(){S.ended=false;S.afterlife=true;view='week';render();} // ★ 5.0：之后的结局都走「另一种人生」
+function newRun(){S=null;view='create';render();}
+
+/* ==================== 本周主界面 ==================== */
+function renderWeek(){
+  let html='';
+  if(S.prompt){
+    html+='<div class="card eventcard"><h3>'+S.prompt.title+'</h3><div class="sub">'+S.prompt.body+'</div>'+
+      S.prompt.buttons.map(b=>'<button class="btn" onclick="'+b.fn+'">'+b.label+'</button>').join('')+'</div>';
+  }
+  html+='<div class="card"><h3>📋 本周计划 · 第'+S.week+'周</h3><div class="sub">💰 '+fmt(S.money)+' · 📷 待发'+S.photos.length+'套 · 📦 在途'+S.pendingOrders.length+'单'+(S.debt>0?' · 🔴 负债'+fmt(S.debt):'')+'</div>';
+  html+='<button class="btn" '+(S.shootCount>=1||S.mainUsed?'disabled':'')+' onclick="go(\'shoot\')"><span class="icon">📸</span>拍摄 cos<span class="tag">'+(S.mainUsed?'已行动':(S.shootCount>=1?'已拍':'主行动'))+'</span></button>';
+  html+='<button class="btn" '+(S.photos.length===0||S.mainUsed?'disabled':'')+' onclick="go(\'publish\')"><span class="icon">📤</span>发布照片<span class="tag">'+S.photos.length+'套待发'+(S.mainUsed?' · 已行动':'')+'</span></button>';
+  html+='<button class="btn" '+(S.mainUsed?'disabled':'')+' onclick="rest()"><span class="icon">😌</span>休息一周（心态+10）<span class="tag">'+(S.mainUsed?'已行动':'主行动')+'</span></button>';
+  html+='<button class="btn" onclick="go(\'shop\')"><span class="icon">🛍️</span>置装 / 学技能<span class="tag">轻行动</span></button>';
+  html+='<button class="btn primary" onclick="endWeek()">▶️ 结束本周（进入第'+(S.week+1)+'周）</button></div>';
+  if(S.photos.length>0){
+    html+='<div class="card"><h3>📷 待发布照片</h3>'+S.photos.map((p,i)=>'<div class="small" style="padding:3px 0;">#'+(i+1)+' 「'+p.role+'」 质量<b>'+p.q+'</b>（还原'+p.restore+'/美丽'+p.beauty+(p.godshot?' · 🔥神图':'')+(p.conBoost?' · 🎪漫展流量':'')+'）</div>').join('')+'</div>';
+  }
+  if(S.pendingOrders.length>0){
+    html+='<div class="card"><h3>📦 在途订单</h3>'+S.pendingOrders.map(o=>'<div class="small">'+SLOT_ICON[o.slot]+' '+SLOT_META[o.slot]+' · '+o.item.name+'（'+o.weeksLeft+'周后到货）</div>').join('')+'</div>';
+  }
+  html+=logBox();
+  setMain(html);
+}
+function rest(){
+  if(S.mainUsed)return;
+  S.mainUsed=true;S.mood=clamp(S.mood+10,0,100);
+  log('😌 休息了一周，心态+10（现'+S.mood+'）','pos');
+  render();
+}
+
+/* ==================== 置装（修复角色切换） ==================== */
+function charOptions(selectedId){
+  return S.characters.map(c=>'<option value="'+c.id+'"'+(c.id===selectedId?' selected':'')+'>'+c.name+'（'+IP[c.dir].name+'）</option>').join('');
+}
+function charOptionsSel(){
+  // ★ 4.0：拍摄页专用，selected由SHOOT_SEL校验后的值决定
+  return S.characters.map(c=>'<option value="'+c.id+'">'+c.name+'（'+IP[c.dir].name+'）</option>').join('');
+}
+function onShopCharChange(){
+  shopCharId=parseInt(document.getElementById('shop_char').value);
+  render();
+}
+function onShootCharChange(){
+  // ★ 5.0：切换拍摄角色时重拍摄页面（装备下拉重建为新角色仓库，选择仍由SHOOT_SEL保留）
+  SHOOT_SEL.charId=parseInt(document.getElementById('sel_char').value);
+  render();
+}
+function renderShop(){
+  // 确保shopCharId有效
+  if(!charById(shopCharId)&&S.characters.length>0)shopCharId=S.characters[0].id;
+  const selChar=charById(shopCharId)||S.characters[0];
+  
+  let html='<div class="card"><h3>🛍️ 置装（轻行动）</h3><div class="sub">购买直接入该角色仓库（同槽可存多套）· 高级装备有工期 · 拍摄时选装</div>'+
+    '<label>🎭 给哪个角色买？</label><select id="shop_char" onchange="onShopCharChange()">'+charOptions(shopCharId)+'</select></div>';
+  for(const slot of SLOT_ORDER){
+    html+='<div class="card"><h3>'+SLOT_ICON[slot]+' '+SLOT_META[slot]+'</h3>';
+    EQUIP[slot].forEach(it=>{
+      const price=Math.round(it.price*IP[selChar.dir].cost);
+      const own=ownedCount(selChar,slot,it.id); // ★ 5.0：已拥有x套
+      html+='<button class="btn" onclick="buy(\''+slot+'\',\''+it.id+'\')"><span class="icon">'+it.icon+'</span><b>'+it.name+'</b> <span class="tag">'+(it.price===0?'免费':'¥'+price)+'</span>'+(own>0?' <span class="badge green">已拥有'+own+'套</span>':'')+'<br><span class="small">品质'+it.q+(it.dur===Infinity?' · 耐久∞':' · 耐久'+it.dur)+(it.lead>0?' · <b class="warn">⏳工期'+it.lead+'周</b>':' · 📦现货')+(it.desc?' · '+it.desc:'')+'</span></button>';
+    });
+    html+='</div>';
+  }
+  html+='<div class="card"><h3>📚 技能学习</h3>'+
+    '<button class="btn" '+(S.handSkill?'disabled':'')+' onclick="learn(\'hand\')"><span class="icon">✋</span>学手工<span class="tag">'+(S.handSkill?'✅已学':'¥30')+'</span></button>'+
+    '<button class="btn" '+(S.postSkill?'disabled':'')+' onclick="learn(\'post\')"><span class="icon">🎨</span>学后期<span class="tag">'+(S.postSkill?'✅已学':'¥50')+'</span></button>'+
+    '<button class="btn" '+(S.makeupSkill>=3?'disabled':'')+' onclick="learnMakeup()"><span class="icon">💄</span>买化妆教程（升大佬）<span class="tag">'+(S.makeupSkill>=3?'✅已满':'¥150·需化10次')+'</span></button>'+
+    '</div>'+logBox();
+  setMain(html);
+}
+function buy(slot,id){
+  const ch=charById(shopCharId);
+  if(!ch){alert('请先选择角色');return;}
+  const it=EQUIP[slot].find(e=>e.id===id);
+  const price=Math.round(it.price*IP[ch.dir].cost*(1-(S.buffs.nextBuyDiscount||0)));
+  if(it.price>0&&S.money<price){alert('钱不够，需要'+fmt(price));return;}
+  if(it.id==='C5'&&chance(0.3)){log('😞 C5官方C服限量抢购失败','neg');render();return;}
+  if(it.price>0){S.money-=price;S.cumSpend+=price;}
+  S.buffs.nextBuyDiscount=0;
+  const item=newItem(slot,it,price);
+  if(it.id==='C1'&&chance(0.1)){item.q-=10;log('⚠️ C1厂货出现色差，品质-10！','neg');}
+  if(it.lead>0){
+    S.pendingOrders.push({charId:ch.id,slot,item,weeksLeft:it.lead});
+    log('📦 已下单'+it.name+'（给「'+ch.name+'」，工期'+it.lead+'周到货入仓库）'+fmt(-price),'sys');
+  }else{
+    ch.eq[slot].push(item);ch.active[slot]=item.uid; // ★ 5.0：入仓库并选用，不再丢弃旧装备
+    log('🛍️ 购入'+it.name+'，已存入「'+ch.name+'」的装备仓库'+fmt(-price),'sys');
+  }
+  render();
+}
+function learn(what){
+  const cost=what==='hand'?30:50;
+  if(what==='hand'&&S.handSkill)return;
+  if(what==='post'&&S.postSkill)return;
+  if(S.money<cost){alert('钱不够');return;}
+  S.money-=cost;S.cumSpend+=cost;
+  if(what==='hand'){S.handSkill=true;log('✋ 学会了手工（毛坯+10、应急修补更稳）','pos');}
+  else{S.postSkill=true;log('🎨 学会了后期（自己后期美丽度+3~10）','pos');}
+  render();
+}
+function learnMakeup(){
+  if(S.makeupSkill>=3)return;
+  if(S.makeupCount<10){alert('需累计自己化10次才能买教程（当前'+S.makeupCount+'次）');return;}
+  if(S.money<150){alert('钱不够');return;}
+  S.money-=150;S.cumSpend+=150;S.makeupSkill=3;
+  log('💄 买了化妆教程，化妆技能升到大佬（品质75）','pos');render();
+}
+
+/* ==================== 拍摄（4.0：统一下拉菜单+选择跨页保留+心态损耗增强） ==================== */
+const SHOOT_SEL={charId:null,stId:null,actionId:null,makeupId:null,phIdx:null,post:null,eq:{}}; // ★ 4.0：拍摄页选择持久化（5.0：eq=各槽位选用装备uid）
+
+function renderShoot(){
+  if(S.shootCount>=1){setMain('<div class="card"><h3>📸 本周已拍过</h3><div class="sub">一周最多拍1套cos</div><button class="btn" onclick="go(\'week\')">↩️ 返回</button></div>');return;}
+  if(S.characters.length===0){setMain('<div class="card"><h3>还没有角色</h3><button class="btn" onclick="go(\'me\')">去「我的」添加角色</button></div>');return;}
+  /* ★ 4.0：校验并恢复上次的拍摄选择（切页不丢失） ★ */
+  if(!charById(SHOOT_SEL.charId))SHOOT_SEL.charId=S.characters[0].id;
+  const ch=charById(SHOOT_SEL.charId);
+  eqDefaults(ch); // ★ 5.0：校验装备选装，无效时默认选仓库最高品质件
+  if(!SHOOT.find(s=>s.id===SHOOT_SEL.stId))SHOOT_SEL.stId=SHOOT[0].id;
+  if(!ACTIONS.find(a=>a.id===SHOOT_SEL.actionId))SHOOT_SEL.actionId='restore';
+  if(!MAKEUP.find(m=>m.id===SHOOT_SEL.makeupId))SHOOT_SEL.makeupId='M0';
+  if(!(SHOOT_SEL.phIdx>=0&&SHOOT_SEL.phIdx<PHOTO.length))SHOOT_SEL.phIdx=0;
+  if(!['none','self','pro'].includes(SHOOT_SEL.post)||(SHOOT_SEL.post==='self'&&!S.postSkill))SHOOT_SEL.post='none';
+  let html='<div class="card"><h3>📸 拍摄设置</h3><div class="sub">选角色 → 选动作/妆造/摄影/后期（切换页面后选择会保留）</div>';
+  html+='<label>🎭 拍哪个角色？</label><select id="sel_char" onchange="onShootCharChange()">'+charOptionsSel()+'</select>';
+  /* ★ 5.0：装备仓库选装——每个槽位一个下拉，列出仓库内各件 ★ */
+  SLOT_ORDER.forEach(slot=>{
+    html+='<label>'+SLOT_ICON[slot]+' '+SLOT_META[slot]+'（仓库选装）</label><select id="sel_eq_'+slot+'" onchange="saveShootSel();updateShootPreview()">'+eqOptions(ch,slot)+'</select>';
+  });
+  html+='<div id="shoot_preview"></div>';
+  html+='<label>📍 拍摄方式</label><select id="sel_st" onchange="saveShootSel();updateCostPreview()">'+SHOOT.map(s=>'<option value="'+s.id+'"'+(SHOOT_SEL.stId===s.id?' selected':'')+'>'+s.icon+' '+s.name+'（'+fmt(s.fee)+'·'+s.desc+'）</option>').join('')+'</select>';
+  
+  /* ★ 拍摄动作（4.0：统一为下拉菜单） ★ */
+  html+='<label>🎬 拍摄动作</label><select id="sel_action" onchange="saveShootSel();updateCostPreview()">'+ACTIONS.map(a=>'<option value="'+a.id+'"'+(SHOOT_SEL.actionId===a.id?' selected':'')+'>'+a.icon+' '+a.name+'（'+a.desc+'）</option>').join('')+'</select>';
+  
+  html+='<label>💄 妆造</label><select id="sel_makeup" onchange="saveShootSel();updateCostPreview()">'+MAKEUP.map(m=>'<option value="'+m.id+'"'+(SHOOT_SEL.makeupId===m.id?' selected':'')+'>'+m.icon+' '+m.name+'（品质'+(m.self?MAKEUP_SKILL_Q[S.makeupSkill]:m.q)+'·'+fmt(m.fee)+'）</option>').join('')+'</select>';
+  html+='<label>📷 摄影师</label><select id="sel_ph" onchange="saveShootSel();updateCostPreview()">'+PHOTO.map((p,i)=>'<option value="'+i+'"'+(SHOOT_SEL.phIdx===i?' selected':'')+'>'+p.icon+' '+p.name+'（'+fmt(p.fee)+'·美丽度+'+p.beauty+'）</option>').join('')+'</select>';
+  html+='<label>🖼️ 后期</label><select id="sel_post" onchange="saveShootSel();updateCostPreview()">'+
+    '<option value="none"'+(SHOOT_SEL.post==='none'?' selected':'')+'>🚫 无后期</option>'+
+    '<option value="self"'+(S.postSkill?'':' disabled')+(SHOOT_SEL.post==='self'?' selected':'')+'>🎨 自己后期（+3~10）'+(S.postSkill?'':' · 需学后期')+'</option>'+
+    '<option value="pro"'+(SHOOT_SEL.post==='pro'?' selected':'')+'>💼 找后期师（¥50·+8）</option></select>';
+  
+  /* ★ 费用预览区 ★ */
+  html+='<div class="cost-preview" id="cost_preview">💰 预计费用：<span class="amount">计算中...</span></div>';
+  
+  html+='</div><button class="btn primary" onclick="doShoot()">📸 开拍（主行动）</button><button class="btn" onclick="go(\'week\')">↩️ 返回</button>';
+  setMain(html);
+  updateShootPreview();
+  updateCostPreview();
+}
+function saveShootSel(){
+  // ★ 4.0：拍摄选择跨页面保留——把当前下拉值写回SHOOT_SEL
+  const get=id=>{const el=document.getElementById(id);return el?el.value:null;};
+  const c=get('sel_char');if(c!==null)SHOOT_SEL.charId=parseInt(c);
+  const st=get('sel_st');if(st!==null)SHOOT_SEL.stId=st;
+  const ac=get('sel_action');if(ac!==null)SHOOT_SEL.actionId=ac;
+  const mk=get('sel_makeup');if(mk!==null)SHOOT_SEL.makeupId=mk;
+  const ph=get('sel_ph');if(ph!==null)SHOOT_SEL.phIdx=parseInt(ph);
+  const po=get('sel_post');if(po!==null)SHOOT_SEL.post=po;
+  SHOOT_SEL.eq=SHOOT_SEL.eq||{};
+  SLOT_ORDER.forEach(slot=>{const v=get('sel_eq_'+slot);if(v!==null)SHOOT_SEL.eq[slot]=v;}); // ★ 5.0：装备选装一并保留
+}
+function eqDefaults(ch){
+  // ★ 5.0：校验SHOOT_SEL.eq[slot]——记录的uid不在仓库则默认选该槽位最高品质件
+  SHOOT_SEL.eq=SHOOT_SEL.eq||{};
+  SLOT_ORDER.forEach(slot=>{
+    const arr=ch.eq[slot]||[];
+    const cur=SHOOT_SEL.eq[slot];
+    if(cur==='none')return;
+    if(cur&&arr.find(it=>it.uid===cur))return;
+    if(arr.length){let best=arr[0];arr.forEach(it=>{if(it.q>best.q||(it.q===best.q&&it.dur>best.dur))best=it;});SHOOT_SEL.eq[slot]=best.uid;}
+    else SHOOT_SEL.eq[slot]='none';
+  });
+}
+function eqOptions(ch,slot){
+  // ★ 5.0：仓库各件+「不配置」项
+  const arr=ch.eq[slot]||[];
+  let opts='<option value="none"'+((SHOOT_SEL.eq||{})[slot]==='none'?' selected':'')+'>🚫 不配置</option>';
+  arr.forEach(it=>{
+    opts+='<option value="'+it.uid+'"'+((SHOOT_SEL.eq||{})[slot]===it.uid?' selected':'')+'>'+it.name+'（品质'+it.q+'·耐久'+(it.dur===Infinity?'∞':it.dur)+(it.emotion>0?'·情感'+it.emotion:'')+(it.borrowed?'·借用':'')+'）</option>';
+  });
+  return opts;
+}
+function updateCostPreview(){
+  const el=document.getElementById('cost_preview');
+  if(!el)return;
+  let cost=0;
+  const stEl=document.getElementById('sel_st');
+  if(stEl){const st=SHOOT.find(s=>s.id===stEl.value);if(st)cost+=st.fee;}
+  const mkEl=document.getElementById('sel_makeup');
+  if(mkEl){const mk=MAKEUP.find(m=>m.id===mkEl.value);if(mk&&!S.buffs.nextMakeupFree)cost+=mk.fee;}
+  const phEl=document.getElementById('sel_ph');
+  if(phEl){const ph=PHOTO[parseInt(phEl.value)];if(ph)cost+=ph.fee;}
+  const postEl=document.getElementById('sel_post');
+  if(postEl&&postEl.value==='pro')cost+=50;
+  const actEl=document.getElementById('sel_action');
+  const act=ACTIONS.find(a=>a.id===(actEl?actEl.value:SHOOT_SEL.actionId));
+  if(act&&act.shootPay>0)cost-=act.shootPay; // 大幅度动作有报酬
+  el.innerHTML='💰 预计费用：<span class="amount">'+fmt(cost)+'</span>'+(cost<=0?' <span class="ok">（免费/有报酬）</span>':'');
+}
+function updateShootPreview(){
+  const el=document.getElementById('shoot_preview');if(!el)return;
+  const ch=charById(parseInt(document.getElementById('sel_char').value));
+  if(!ch){el.innerHTML='';return;}
+  el.innerHTML='<div class="sub" style="background:var(--soft-pink);padding:10px;border-radius:10px;margin:8px 0"><b>🎭 套装组（'+IP[ch.dir].name+'）</b><br>'+
+    SLOT_ORDER.map(s=>{
+      const selEl=document.getElementById('sel_eq_'+s);
+      const uid=selEl?selEl.value:((SHOOT_SEL.eq||{})[s]);
+      const it=uid&&uid!=='none'?(ch.eq[s]||[]).find(x=>x.uid===uid):null;
+      return SLOT_ICON[s]+' '+SLOT_META[s]+'：'+(it?it.name+'（品质'+it.q+' 耐久'+(it.dur===Infinity?'∞':it.dur)+'）':'<span class="warn">未配置</span>');
+    }).join('<br>')+
+    '</div>';
+}
+function slotFromSel(id){const el=document.getElementById('sel_'+id);return el?el.value:null;}
+
+function doShoot(){
+  if(S.shootCount>=1||S.mainUsed)return;
+  const ch=charById(parseInt(slotFromSel('char')));
+  if(!ch){alert('请选择角色');return;}
+  const stId=slotFromSel('st');const st=SHOOT.find(s=>s.id===stId);
+  const actEl=document.getElementById('sel_action'); // ★ 4.0：从下拉菜单读动作
+  const act=ACTIONS.find(a=>a.id===(actEl?actEl.value:SHOOT_SEL.actionId))||ACTIONS[0];
+  
+  const sel={anyLowDur:false,allCustom:true,emotionMax:true,actionRestoreMod:act.restoreMod,actionBeautyMod:act.beautyMod};
+  let cost=st.fee*(S.buffs.nextShootFree?0.7:1);
+  const selectedItems=[]; // ★ 5.0：本次拍摄实际选用的装备件
+  for(const slot of SLOT_ORDER){
+    const selEl=document.getElementById('sel_eq_'+slot);
+    const uid=selEl?selEl.value:((SHOOT_SEL.eq||{})[slot]);
+    const it=uid&&uid!=='none'?(ch.eq[slot]||[]).find(x=>x.uid===uid):null;
+    let q=it?it.q:DEFAULT_Q[slot];
+    sel[slot]=q;
+    if(it){
+      if(it.dur!==Infinity&&it.dur<=0){sel[slot]=DEFAULT_Q[slot];sel.anyLowDur=true;}
+      else if(it.dur!==Infinity&&it.dur<it.maxDur*0.3)sel.anyLowDur=true;
+      if(slotTierIndex(slot,it.tier)<2)sel.allCustom=false;
+      if(it.emotion<30)sel.emotionMax=false;
+      selectedItems.push(it);
+    }else{sel.allCustom=false;sel.emotionMax=false;}
+  }
+  const mid=slotFromSel('makeup');const mk=MAKEUP.find(m=>m.id===mid);
+  sel.makeup=makeupQuality(mid);
+  cost+=(S.buffs.nextMakeupFree?0:mk.fee);
+  if(mk.self){S.makeupCount++;updateMakeupSkill();}
+  const phi=parseInt(slotFromSel('ph'));const ph=PHOTO[phi];
+  sel.photographer=ph.beauty;cost+=ph.fee;
+  const post=slotFromSel('post');sel.post=0;
+  if(post==='self')sel.post=rnd(3,10);
+  else if(post==='pro'){sel.post=8;cost+=50;}
+  
+  let edgeAdd=act.edgeAdd;
+  if(st.edge){edgeAdd+=st.edge;}
+  
+  let weather=null;
+  if(st.outdoor){weather=rollWeather();sel.env=weather.beauty||0;}
+  else sel.env=0;
+  sel.capBeauty=st.capBeauty||null;
+
+  const dir=ch.dir;S.lastDir=dir;
+  let restore=calcRestore(sel,ch.name);
+  S.flags.nextRestorePenalty=false; // ★ 修复：瓶颈「硬撑」惩罚在此生效一次后清除（原来在每周开头被清空，导致永远不生效）
+  let beauty=calcBeauty(sel,restore);
+  let q=calcQ(restore,beauty,S.edge+edgeAdd,dir);
+
+  const hasF5=selectedItems.some(it=>it.slot==='wig'&&it.tier==='F5');
+  const hasD4=selectedItems.some(it=>it.slot==='prop'&&it.tier==='D4');
+  if(hasF5&&hasD4)q=clamp(q+10,0,100);
+
+  if(st.outdoor&&weather&&weather.rain){
+    if(!confirm('🌧️ 外景遇到下雨：\n「确定」=冒雨拍（30%神图，失败装备受损）\n「取消」=改期（零损失）')){
+      S.mainUsed=true;log('🌧️ 雨天改期，零损失','sys');view='week';render();return;
+    }
+    if(chance(0.3)){beauty=clamp(beauty+20,0,100);q=clamp(q+15,0,100);log('🌧️✨ 雨中神图！美丽度+20','pos');}
+    else{
+      sel.anyLowDur=true;
+      // ★ 修复：冒雨拍失败时用受损状态重算本套质量（原来算了质量才掷天气，装备受损不影响出片）
+      restore=calcRestore(sel,ch.name);beauty=calcBeauty(sel,restore);q=calcQ(restore,beauty,S.edge+edgeAdd,dir);
+      if(hasF5&&hasD4)q=clamp(q+10,0,100);
+      S.mood=clamp(S.mood-5,0,100);log('🌧️ 雨中拍摄失败，装备受损、本套质量下降，心态-5','neg');
+    }
+  }
+  if(st.outdoor&&weather&&weather.wind){S.mood=clamp(S.mood-5,0,100);log('💨 大风天硬拍，心态-5','neg');}
+
+  // 大幅度动作有报酬（先做扣款检查再入账，避免刷钱）
+  if(S.money < cost-act.shootPay){alert('钱不够，本次拍摄需'+fmt(cost-act.shootPay));return;}
+  S.money-=cost;S.cumSpend+=cost;
+  if(act.shootPay>0){
+    S.money+=act.shootPay;
+    log('💰 「'+act.name+'」拍摄报酬 +¥'+act.shootPay,'pos');
+  }
+  S.buffs.nextShootFree=false;S.buffs.nextMakeupFree=false;
+
+  /* ★ 拍摄心态损耗（4.0：基础+装备档位+擦边+私房） ★ */
+  let moodCost=4; // 基础损耗
+  let gearPts=0;
+  selectedItems.forEach(it=>{if(it.dur===Infinity||it.dur>0)gearPts+=Math.max(0,slotTierIndex(it.slot,it.tier));});
+  moodCost+=Math.ceil(gearPts/2); // 装备越好心态消耗越大
+  if(edgeAdd>0)moodCost+=Math.ceil(edgeAdd/10); // 擦边额外损耗
+  if(st.id==='room')moodCost+=3; // 私房额外
+  S.mood=clamp(S.mood-moodCost,0,100);
+  log('😮‍💨 拍摄消耗心态 -'+moodCost+'（基础4+装备'+Math.ceil(gearPts/2)+(edgeAdd>0?'+擦边'+Math.ceil(edgeAdd/10):'')+(st.id==='room'?'+私房3':'')+'，现'+S.mood+'）','sys');
+
+  consumeDurability(ch,selectedItems);
+
+  const conOn=!!(S.flags.conWeek&&st.id==='con'); // ★ 5.0：漫展季场照流量加持
+  const shots=rnd(st.min,st.max)+(conOn?1:0);
+  // 神图：质量≥96必出；黄金光线额外3%概率；其余天气1%概率
+  const godshot=(q>=96)||(weather&&weather.god&&chance(0.03))||chance(0.01);
+  for(let i=0;i<shots;i++){
+    const qq=clamp(q+rnd(-3,3),0,100);
+    S.photos.push({q:qq,restore,beauty,edge:S.edge+edgeAdd,edgeLevel:edgeLevel(S.edge+edgeAdd),role:ch.name,dir,godshot:godshot||(qq>=96),fansMult:act.fansMult,incomeMult:act.incomeMult,conBoost:conOn||undefined});
+  }
+  S.edge=clamp(S.edge+edgeAdd,0,100);
+  if(edgeAdd>0)log('🔥 擦边度提升，当前Lv.'+edgeLevel(S.edge)+'（'+S.edge+'/100，每周-5衰减）','sys');
+
+  if(restore>=95){S.consec95++;S.consec90++;}
+  else if(restore>=90){S.consec95=0;S.consec90++;}
+  else{S.consec95=0;S.consec90=0;}
+
+  if(S.consec90>=3&&chance(S.talent?0.10:0.25)){
+    log('⚠️ 创作瓶颈来袭！','neg');
+    if(confirm('😰 连续高还原度，你感到创作瓶颈。\n「确定」=休息2周（中断连续，心态+10）\n「取消」=硬撑（下次还原度-10，心态-8）')){
+      S.mood=clamp(S.mood+10,0,100);S.consec95=0;S.consec90=0;
+    }else{S.mood=clamp(S.mood-8,0,100);S.flags.nextRestorePenalty=true;}
+  }
+
+  S.works.push({week:S.week,role:ch.name,restore,beauty,q,shots});
+  S.mainUsed=true;S.shootCount=1;
+  log('📸 拍摄「'+ch.name+'」完成：还原'+restore+'/美丽'+beauty+'/质量'+q+'，出片'+shots+'套'+(conOn?'（漫展季加持）':''),'pos');
+
+  shootEvents(st,restore,dir);
+  checkGoodEndings();
+  if(S.ended)return;
+  view='week';render();
+}
+function updateMakeupSkill(){
+  if(S.makeupCount>=10&&S.makeupSkill<2)S.makeupSkill=2;
+  else if(S.makeupCount>=5&&S.makeupSkill<1)S.makeupSkill=1;
+}
+function consumeDurability(ch,items){
+  // ★ 5.0：只对本次拍摄选用的装备件消耗耐久与累积情感
+  items.forEach(it=>{
+    if(it.dur===Infinity)return;
+    let cost=DUR_COST[it.slot];
+    if(it.antigrav)cost=30;
+    if(it.mecha)cost=8;
+    if(it.emotion>=10)cost=Math.round(cost*0.8);
+    it.dur=Math.max(0,it.dur-cost);
+    it.emotion++;
+    if(it.dur===0){
+      log('💥 '+it.name+' 耐久归零，报废了！','neg');
+      const arr=ch.eq[it.slot]||[];const idx=arr.findIndex(x=>x.uid===it.uid);
+      if(idx>=0)arr.splice(idx,1);
+      if(ch.active[it.slot]===it.uid)ch.active[it.slot]=arr.length?arr[0].uid:null;
+    }
+  });
+}
+function shootEvents(st,restore,dir){
+  if(st.id==='con'){
+    const jProb=S.flags.conWeek?0.35:0.15; // ★ 5.0：漫展季被集邮概率提升
+    if(restore>=70&&chance(jProb)){const g=rnd(50,100);S.fans+=g;S.mood=clamp(S.mood+3,0,100);log('📷 被集邮：粉丝+'+g+'，心态+3'+(S.flags.conWeek?'（漫展季）':''),'pos');}
+    const collide=IP[dir].collide*(S.flags.conWeek?2:1); // ★ 5.0：漫展季撞cos概率×2
+    if(chance(collide)){
+      const opp=rnd(60,95);
+      if(restore>=opp+10){S.fans+=100;S.rep=clamp(S.rep+3,-100,100);log('⚔️ 撞cos对比获胜：粉丝+100，口碑+3','pos');}
+      else if(restore>=opp){S.fans+=30;log('⚔️ 撞cos小胜：粉丝+30','pos');}
+      else if(restore<=opp-15){S.mood=clamp(S.mood-10,0,100);S.fans=Math.max(0,S.fans-20);log('⚔️ 撞cos惨败：心态-10，粉丝-20','neg');}
+      else{S.mood=clamp(S.mood-5,0,100);log('⚔️ 撞cos惜败：心态-5','neg');}
+    }
+  }
+}
+
+/* ==================== 发布 ==================== */
+function renderPublish(){
+  if(S.photos.length===0){setMain('<div class="card"><h3>📤 没有待发布的照片</h3><div class="sub">先去拍摄一套cos吧</div><button class="btn" onclick="go(\'week\')">↩️ 返回</button></div>');return;}
+  let html='<div class="card"><h3>📤 发布照片</h3><div class="sub">选照片与平台（每张只能发1个平台）</div></div>';
+  S.photos.forEach((p,i)=>{
+    html+='<div class="card"><h3>🖼️ 「'+p.role+'」#'+(i+1)+'</h3><div class="sub">'+IP[p.dir].name+' · 质量<b>'+p.q+'</b>（还原'+p.restore+'/美丽'+p.beauty+(p.godshot?' · 🔥神图':'')+'）</div><div class="row">';
+    PLATFORMS.forEach(pf=>{
+      html+='<button class="btn" '+(S.mainUsed?'disabled':'')+' onclick="publish('+i+',\''+pf.id+'\')">'+pf.icon+' '+pf.name+'<br><span class="small">'+pf.desc+'</span></button>';
+    });
+    html+='</div></div>';
+  });
+  html+=logBox();
+  setMain(html);
+}
+function publish(idx,pfId){
+  if(S.mainUsed)return;
+  const p=S.photos[idx];
+  const pf=PLATFORMS.find(x=>x.id===pfId);
+  const ip=IP[p.dir];
+  const band=incomeBand(p.q);
+  const range=band[pfId];
+  let inc=rnd(range[0],range[1]);
+  inc=Math.round(inc*ip.income*edgeMult(p.edge)*(p.incomeMult||1));
+  inc=Math.min(inc,5000);
+  if(p.conBoost)inc=Math.round(inc*1.5); // ★ 5.0：漫展季拍摄的照片发布收益×1.5
+  if(S.samePlatform===pfId)S.samePlatformStreak++;else{S.samePlatform=pfId;S.samePlatformStreak=1;}
+  if(S.samePlatformStreak>=3)inc=Math.round(inc*0.7);
+  if(S.lastRolePub===p.role)S.sameRoleStreak++;else{S.lastRolePub=p.role;S.sameRoleStreak=1;}
+  if(S.sameRoleStreak>=3)inc=Math.round(inc*0.7);
+  if(pfId==='bcy')S.rep=clamp(S.rep+Math.round(2*ip.rep),-100,100);
+  if(p.edgeLevel>0){const pen=[0,2,3,8][p.edgeLevel];S.rep=clamp(S.rep-pen,-100,100);log('🔥 擦边发布，口碑-'+pen,'neg');}
+  if(pfId==='weibo'&&p.beauty>=80&&chance(0.08)){const g=rnd(200,500);S.fans+=g;S.mood=clamp(S.mood+5,0,100);log('📱 大V转发！粉丝+'+g+'，心态+5','pos');}
+  const fg0=fansGain(p.q,p.dir,p.fansMult||1);
+  const fg=p.conBoost?Math.round(fg0*1.5):fg0; // ★ 5.0：漫展流量加持涨粉×1.5
+  if(p.conBoost)log('🎪 漫展流量加持：本次收益与涨粉×1.5','pos');
+  S.fans+=fg;S.money+=inc;S.cumIncome+=inc;
+  if(p.edge>=40){S.platformRisk+=10;if(chance(S.platformRisk/200)){S.platformRisk=0;S.rep=clamp(S.rep-8,-100,100);log('⚠️ 平台限流/封号！口碑-8','neg');}}
+  if(S.fans>=1000&&S.rep>=20&&chance(0.12)){const g=rnd(200,500);S.money+=g;S.cumIncome+=g;S.commercialCount++;log('💰 商单找上门：+'+fmt(g),'pos');}
+  if(p.restore<60&&chance(0.15)){S.mood=clamp(S.mood-5,0,100);S.rep=clamp(S.rep-2,-100,100);log('😔 被说「不像」：心态-5，口碑-2','neg');}
+  S.rolePub[p.role]=(S.rolePub[p.role]||0)+1;
+  if(p.restore>=90)S.roleHigh[p.role]=(S.roleHigh[p.role]||0)+1;
+  if(S.rolePub[p.role]>=5&&S.roleHigh[p.role]>=5){S.circleRep[p.role]=true;log('🏅 圈定代表达成！「'+p.role+'」还原度永久+3','pos');}
+  S.photos.splice(idx,1);
+  S.mainUsed=true;
+  log('📤 发布到'+pf.name+'：收益'+fmt(inc)+'，粉丝+'+fg,'pos');
+  if(chance(p.edge>=60?0.02:0.0075))tlChainStart();
+  checkGoodEndings();
+  if(S.ended)return;
+  view='week';render();
+}
+
+/* ==================== 海鲜市场 ==================== */
+function renderMarket(){
+  let html='<div class="card"><h3>🔄 海鲜市场</h3><div class="sub">卖出回血 / 买二手省钱（轻行动）</div></div>';
+  html+='<div class="card"><h3>📤 卖出装备</h3>';
+  let hasItem=false;
+  S.characters.forEach(ch=>{
+    SLOT_ORDER.forEach(slot=>{
+      (ch.eq[slot]||[]).forEach(it=>{ // ★ 5.0：仓库逐件出售
+        if(it.borrowed)return; // ★ 5.0：借用的C服禁售
+        hasItem=true;
+        const modes=[['quick','⚡急出×50%'],['normal','📋正常×70%'],['high','💎高价×90%'],['part','🧦拆卖×60%']];
+        html+='<div class="sub" style="margin-top:8px"><b>'+ch.name+' · '+SLOT_META[slot]+' · '+it.name+'</b>（品质'+it.q+' 耐久'+(it.dur===Infinity?'∞':it.dur)+' 情感'+it.emotion+'）</div><div class="row">';
+        modes.forEach(m=>{html+='<button class="btn" onclick="sell('+ch.id+',\''+slot+'\',\''+it.uid+'\',\''+m[0]+'\')">'+m[1]+'<br><span class="small">'+fmt(sellPrice(it,m[0]))+'</span></button>';});
+        html+='</div>';
+      });
+    });
+  });
+  if(!hasItem)html+='<div class="small">暂无可卖装备</div>';
+  html+='</div>';
+  // 确保 usedCharId 有效
+  if(!charById(usedCharId)&&S.characters.length>0)usedCharId=S.characters[0].id;
+  const selUsed=charById(usedCharId)||S.characters[0];
+  html+='<div class="card"><h3>📥 买入二手</h3><div class="sub">原价×40% · 10%货不对板（品质-10）· 入仓库</div>'+
+    '<label>🎭 给哪个角色买？</label><select id="used_char" onchange="onUsedCharChange()">'+charOptions(usedCharId)+'</select>';
+  for(const slot of SLOT_ORDER){
+    EQUIP[slot].forEach(it=>{
+      if(it.price===0)return;
+      const price=Math.round(it.price*IP[selUsed.dir].cost*0.4);
+      const own=ownedCount(selUsed,slot,it.id);
+      html+='<button class="btn" onclick="buyUsed(\''+slot+'\',\''+it.id+'\')"><span class="icon">'+it.icon+'</span>'+SLOT_META[slot]+' · '+it.name+' <span class="tag">约'+fmt(price)+'</span>'+(own>0?' <span class="badge green">已拥有'+own+'套</span>':'')+'</button>';
+    });
+  }
+  html+='</div>'+logBox();
+  setMain(html);
+}
+function onUsedCharChange(){
+  usedCharId=parseInt(document.getElementById('used_char').value);
+  render();
+}
+function sell(charId,slot,uid,mode){
+  const ch=charById(charId);
+  const arr=ch.eq[slot]||[];
+  const idx=arr.findIndex(x=>x.uid===uid);
+  if(idx<0)return;
+  const it=arr[idx];
+  if(it.borrowed){alert('好心人借的C服不能出售哦');return;}
+  let price=sellPrice(it,mode);
+  if(mode==='part'&&chance(0.05)){price+=200;log('😂「这双袜子单出吗？」+¥200！','pos');}
+  if(chance(0.20)){price=Math.round(price*0.8);log('🤡 砍价怪：卖出价-20%','neg');}
+  if(it.emotion>=20){S.mood=clamp(S.mood-5,0,100);log('😢 舍不得这件装备，心态-5','neg');}
+  const delay=mode==='quick'?0:mode==='high'?2:1;
+  const fail=mode==='normal'?0.2:mode==='high'?0.5:0;
+  arr.splice(idx,1);
+  if(ch.active[slot]===uid)ch.active[slot]=arr.length?arr[0].uid:null; // ★ 5.0：卖掉选用件后选用指针回退
+  if(delay===0){S.money+=price;S.cumIncome+=price;log('⚡ 急出'+it.name+'收入'+fmt(price),'pos');}
+  else{S.pendingSales.push({item:it,price,weeksLeft:delay,fail});log('📋 已挂单'+it.name+'（'+delay+'周后成交）','sys');}
+  render();
+}
+function resolveSales(){
+  const still=[];
+  for(const ps of S.pendingSales){
+    ps.weeksLeft--;
+    if(ps.weeksLeft<=0){
+      if(chance(ps.fail)){log('😞 '+ps.item.name+'挂单没卖出去','neg');}
+      else{S.money+=ps.price;S.cumIncome+=ps.price;log('✅ 成交'+ps.item.name+'收入'+fmt(ps.price),'pos');}
+    }else still.push(ps);
+  }
+  S.pendingSales=still;
+}
+function buyUsed(slot,id){
+  const ch=charById(usedCharId)||S.characters[0];
+  const def=EQUIP[slot].find(e=>e.id===id);
+  const price=Math.round(def.price*IP[ch.dir].cost*0.4);
+  if(S.money<price){alert('钱不够');return;}
+  if(id==='C5'&&chance(0.3)){log('😞 二手C5也被人抢走了，抢购失败','neg');render();return;} // ★ 5.0：二手C5同样限量
+  S.money-=price;S.cumSpend+=price;
+  const item=newItem(slot,def,price);
+  if(chance(0.1)){item.q-=10;log('⚠️ 二手货不对板，品质-10！','neg');}
+  ch.eq[slot].push(item);ch.active[slot]=item.uid; // ★ 5.0：入仓库并选用
+  log('📥 买入二手'+def.name+'，已存入「'+ch.name+'」的装备仓库'+fmt(-price),'sys');
+  render();
+}
+
+/* ==================== 我的 ==================== */
+function renderMe(){
+  const lv=edgeLevel(S.edge);
+  const edgeColor=lv>=3?'#e05555':lv>=2?'#e6a817':lv>=1?'#f0a040':'#4caf7d';
+  let html='<div class="card"><h3>👤 角色管理</h3><div class="sub">已玩'+S.week+'周 · '+fmt(S.money)+'</div>';
+  S.characters.forEach(ch=>{
+    html+='<div class="sub" style="border-top:1px dashed var(--line);padding-top:8px;margin-top:8px"><b>🎭 '+ch.name+'</b> <span class="badge">'+IP[ch.dir].name+'</span> '+
+      '<button class="btn" style="padding:2px 8px" onclick="renameChar('+ch.id+')">✏️ 重命名</button> '+
+      '<button class="btn danger" style="padding:2px 8px" onclick="delChar('+ch.id+')">🗑️ 删除</button><br>'+
+      SLOT_ORDER.map(s=>{
+        const arr=ch.eq[s]||[];
+        if(arr.length===0)return SLOT_ICON[s]+' '+SLOT_META[s]+'：<span class="warn">未配置</span>';
+        return SLOT_ICON[s]+' '+SLOT_META[s]+'（仓库×'+arr.length+'）<br>'+arr.map(it=>{
+          const on=ch.active[s]===it.uid?'⭐选用中 ':'　 ';
+          return on+it.name+'（品质'+it.q+'/耐久'+(it.dur===Infinity?'∞':it.dur)+'/情感'+it.emotion+(it.borrowed?'·借用':'')+'）';
+        }).join('<br>');
+      }).join('<br>')+'</div>';
+  });
+  html+='<label>➕ 添加新角色</label><input id="new_char" placeholder="角色名（自由输入）">'+
+    '<div class="row">'+IP_ORDER.map(k=>'<button class="btn" onclick="addChar(\''+k+'\')">'+(k==='hot'?'🔥':k==='cold'?'❄️':'⚡')+' '+IP[k].name+'</button>').join('')+'</div></div>';
+  html+='<div class="card"><h3>🖼️ 作品集（'+S.works.length+'）</h3>'+
+    (S.works.slice(-10).reverse().map(w=>'<div class="small">第'+w.week+'周 「'+w.role+'」· 还原'+w.restore+' 美丽'+w.beauty+' 质量'+w.q+' · '+w.shots+'套</div>').join('')||'<div class="small">还没有作品</div>')+'</div>';
+  html+='<div class="card"><h3>📊 技能/进度</h3>'+
+    '<div class="small">💄 化妆Lv.'+S.makeupSkill+'（自己化'+S.makeupCount+'次）'+(S.handSkill?' · ✋会手工':'')+(S.postSkill?' · 🎨会后期':'')+'</div>'+
+    '<div class="small">🏆 连续高还原'+S.consec95+'次 / 💰商单'+S.commercialCount+'次'+(S.debt>0?' · 🔴负债'+fmt(S.debt):'')+'</div>'+
+    '<hr>'+
+    '<div class="small" style="margin-bottom:4px">🔥 <b>擦边度</b>：Lv.'+lv+'（'+S.edge+'/100）'+(S.edge>0?' · 每周自然-5':'')+'</div>'+
+    '<div class="edge-bar"><div class="fill" style="width:'+S.edge+'%;background:'+edgeColor+'"></div></div>'+
+    '<div class="small">'+(S.edge===0?'✅ 当前无擦边标签':S.edge<40?'⚠️ 轻微标签，约'+Math.ceil(S.edge/5)+'周可完全洗白':S.edge<60?'🔶 明显标签，约'+Math.ceil(S.edge/5)+'周可完全洗白':'🔴 深度标签，约'+Math.ceil(S.edge/5)+'周可完全洗白')+'</div>'+
+    '<hr>'+
+    '<button class="btn" onclick="repairAll()">🔧 深度保养全部装备（每件¥80）</button></div>';
+  html+='<div class="card"><h3>🏦 校园贷</h3>'+
+    '<div class="small">🔴 当前负债：<b>'+fmt(S.debt)+'</b> · 已借'+S.loansUsed+'次</div>'+
+    '<div class="small">规则：每次借+¥500（有存款也可借）；每周自动还至少¥50，借过≥2次滚15%利息；还不上催收心态-8；<span class="warn">负债≥5000再借后果自负！</span></div>'+
+    '<div class="row"><button class="btn" onclick="debtBorrow()">💰 借款¥500</button></div>'+
+    '<label>✍️ 自定义还款（当前资金'+fmt(S.money)+'）</label>'+
+    '<input id="loan_amount" type="number" min="1" placeholder="输入还款金额">'+
+    '<button class="btn" onclick="loanRepay()">✅ 还款</button></div>';
+  html+='<div class="card"><h3>💾 存档</h3>'+
+    '<button class="btn" onclick="saveSlot(0)">💾 存到存档1</button>'+
+    '<button class="btn" onclick="saveSlot(1)">💾 存到存档2</button>'+
+    '<button class="btn" onclick="saveSlot(2)">💾 存到存档3</button>'+
+    '<hr>'+
+    '<textarea id="save_code" placeholder="存档文本码：点「导出」生成 / 粘贴后点「导入」" style="width:100%;height:70px;box-sizing:border-box;margin:6px 0"></textarea>'+
+    '<button class="btn" onclick="exportSave()">📤 导出存档</button>'+
+    '<button class="btn" onclick="doImportSave()">📥 导入存档</button>'+
+    '<button class="btn danger" onclick="backToMenu()">🚪 退出到主菜单</button></div>';
+  html+='<div class="card"><h3>🚪 半退圈</h3><div class="sub">大四时可主动选择不再cos</div>'+
+    '<button class="btn" '+(S.week<150?'disabled':'')+' onclick="quitChoice()">🏳️ 选择「不再cos」</button></div>';
+  html+=logBox();
+  setMain(html);
+}
+function addChar(dir){
+  const name=(document.getElementById('new_char').value||'').trim();
+  if(!name){alert('请输入角色名');return;}
+  if(dir==='special'&&!confirm('⚠️ 特殊类为「争议向/成人向」内容，仅限成年人。是否继续？'))return;
+  const ch={id:S.charSeq++,name,dir,eq:{wig:[],suit:[],shoes:[],prop:[]},active:{wig:null,suit:null,shoes:null,prop:null}}; // ★ 5.0：仓库制初始结构
+  S.characters.push(ch);
+  log('🎭 新增角色「'+name+'」（'+IP[dir].name+'）','sys');
+  render();
+}
+function repairAll(){
+  let cost=0,repaired=0;
+  S.characters.forEach(ch=>SLOT_ORDER.forEach(slot=>{
+    (ch.eq[slot]||[]).forEach(it=>{
+      if(it.dur!==Infinity&&it.dur<it.maxDur&&!it.antigrav){cost+=80;it.dur=it.maxDur;repaired++;}
+    });
+  }));
+  if(repaired===0){alert('没有需要保养的装备（反重力假毛不可修复）');return;}
+  if(S.money<cost){alert('钱不够，需要'+fmt(cost));return;}
+  S.money-=cost;S.cumSpend+=cost;
+  log('🔧 深度保养'+repaired+'件装备，花费'+fmt(cost),'sys');
+  render();
+}
+function quitChoice(){S.flags.quitChoice=true;triggerEnding('E-05');}
+function backToMenu(){if(!confirm('确定退出？未保存进度会丢失（可先存档）。'))return;S=null;view='title';render();}
+/* ★ 5.0：角色重命名/删除 ★ */
+function renameChar(id){
+  const ch=charById(id);if(!ch)return;
+  const name=prompt('输入新名字：',ch.name);
+  if(name===null)return;
+  if(!name.trim()){alert('名字不能为空');return;}
+  const old=ch.name;ch.name=name.trim();
+  log('✏️ 角色「'+old+'」改名为「'+ch.name+'」（历史照片保留旧名）','sys');
+  render();
+}
+function delChar(id){
+  if(S.characters.length<=1){alert('至少保留1个角色');return;}
+  const ch=charById(id);if(!ch)return;
+  const total=SLOT_ORDER.reduce((n,s)=>n+(ch.eq[s]||[]).length,0);
+  if(!confirm('删除角色「'+ch.name+'」？其装备仓库共'+total+'件将一并删除，且不可恢复。'))return;
+  S.characters=S.characters.filter(c=>c.id!==id);
+  if(SHOOT_SEL.charId===id)SHOOT_SEL.charId=null;
+  log('🗑️ 已删除角色「'+ch.name+'」（装备×'+total+'件一并删除）','sys');
+  render();
+}
+/* ★ 5.0：校园贷自定义还款（还清且借过款 → 自救结局R-03） ★ */
+function loanRepay(){
+  const el=document.getElementById('loan_amount');
+  const v=parseInt(el?el.value:0);
+  if(!(v>0)){alert('请输入有效的还款金额');return;}
+  if(v>S.money){alert('资金不足，当前'+fmt(S.money));return;}
+  if(v>S.debt){alert('当前总负债只有'+fmt(S.debt)+'，不能超额还款');return;}
+  S.money-=v;S.debt-=v;
+  log('🏦 主动还款'+fmt(v)+'，剩余负债'+fmt(S.debt),'sys');
+  if(S.debt<=0&&S.loansUsed>0){triggerEnding('R-03');return;}
+  render();
+}
+/* ★ 5.0：存档导出/导入（base64文本码） ★ */
+function exportSave(){
+  const ta=document.getElementById('save_code');
+  if(!ta)return;
+  ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  ta.select();
+  log('📤 存档文本码已生成，请复制保存','sys');
+}
+function doImportSave(){
+  const ta=document.getElementById('save_code');
+  const code=(ta?ta.value:'').trim();
+  if(!code){alert('请先粘贴存档文本码');return;}
+  try{
+    const s=JSON.parse(decodeURIComponent(escape(atob(code))));
+    if(!s||!Array.isArray(s.characters)){alert('存档码无效：缺少角色数据');return;}
+    S=migrateSave(s);view='week';
+    log('📥 存档导入成功（已自动迁移格式）','sys');render();
+  }catch(e){alert('存档码解析失败：'+e.message);}
+}
+
+/* ==================== 随机事件 ==================== */
+const AMBIENT_EVENTS=[
+  {id:'P-04',name:'🎉 装备打折',p:0.08,cond:()=>S.week%20===0,text:'某工作室周年庆，你抢到一张优惠券。下次购买-50%！',fn:()=>{S.buffs.nextBuyDiscount=0.5;}},
+  {id:'P-05',name:'💬 粉丝返图',p:0.10,cond:()=>S.fans>=500,text:'有粉丝给你画了返图，还夸你还原度高。',fn:()=>{S.rep=clamp(S.rep+3,-100,100);S.mood=clamp(S.mood+5,0,100);}},
+  {id:'P-06',name:'💰 商单找上门',p:0.12,cond:()=>S.fans>=1000&&S.rep>=20,text:'一个品牌方私信你，想请你拍一组推广。',fn:()=>{const g=rnd(200,500);S.money+=g;S.cumIncome+=g;S.commercialCount++;}},
+  {id:'P-07',name:'🤝 同好扩列',p:0.20,text:'在漫展认识了一个同好，聊得很投缘。下次拍摄费用-30%！',fn:()=>{S.buffs.nextShootFree=true;}},
+  {id:'P-10',name:'💄 毛娘/妆娘约你',p:0.08,cond:()=>S.rep>=30,text:'有位毛娘主动联系，说下次愿意免费帮你。',fn:()=>{S.buffs.nextMakeupFree=true;}},
+  {id:'P-02',name:'📷 被集邮',p:0.15,text:'有路人觉得你的cos很还原，找你合影。',fn:()=>{const g=rnd(50,100);S.fans+=g;S.mood=clamp(S.mood+3,0,100);}},
+  {id:'N-13',name:'😤 摄影师跑路',p:0.05,text:'约好的摄影师临时放了你鸽子。',fn:()=>{S.mood=clamp(S.mood-8,0,100);}},
+  {id:'N-15',name:'😰 被偷拍',p:0.08,text:'发现有人在远处偷拍你。',fn:()=>{S.mood=clamp(S.mood-5,0,100);}},
+  {id:'N-16',name:'😡 闲鱼被骗',p:0.08,text:'一笔二手交易对方收了钱就消失。',fn:()=>{const g=Math.min(S.money,rnd(50,300));S.money-=g;}},
+  {id:'N-18',name:'😔 被说「不像」',p:0.15,text:'评论区有人说你cos得不像。',fn:()=>{S.mood=clamp(S.mood-5,0,100);S.rep=clamp(S.rep-2,-100,100);}},
+];
+function rollAmbientEvent(){
+  if(S.ended||S.prompt)return;
+  if(chance(0.75)){
+    const pool=AMBIENT_EVENTS.filter(e=>(!S.cooldown[e.id]||S.week-S.cooldown[e.id]>4)&&(!e.cond||e.cond()));
+    if(pool.length>0){
+      const total=pool.reduce((a,e)=>a+e.p,0);
+      let r=Math.random()*total,ev=pool[pool.length-1];
+      for(const e of pool){r-=e.p;if(r<=0){ev=e;break;}}
+      S.cooldown[ev.id]=S.week;
+      ev.fn();
+      notice(ev.name,ev.text);
+    }
+  }
+  if(S.money<100&&!S.chain&&!S.prompt&&chance(0.05))hxrChainStart();
+  if(S.fans>=5000&&!S.chain&&!S.prompt&&chance(0.02))gkChainStart();
+}
+
+/* ==================== 黑暗链 ==================== */
+function removeBorrowed(){
+  // ★ 5.0：仓库制——移除所有借用件并修正选用指针
+  S.characters.forEach(c=>SLOT_ORDER.forEach(s=>{
+    c.eq[s]=(c.eq[s]||[]).filter(it=>!it.borrowed);
+    if(c.active[s]&&!c.eq[s].find(it=>it.uid===c.active[s]))c.active[s]=c.eq[s].length?c.eq[s][0].uid:null;
+  }));
+}
+function hxrChainStart(){
+  if(S.chain)return;
+  S.chain={id:'hxr',stage:0,obey:0};
+  S.prompt={title:'📩 一条私信',body:'「姐妹，我这边有件官方C服闲置，可以免费借你，有空一起吃个饭？」（你正缺钱）',buttons:[
+    {label:'🤝 接受（获得C5使用权1次）',fn:'hxr(1)'},
+    {label:'🚫 拒绝（心态-3）',fn:'hxr(0)'},
+  ]};
+}
+function hxr(accept){
+  if(accept){
+    S.mood=clamp(S.mood+5,0,100);S.chain.stage=1;
+    const ch=S.characters[0];
+    if(ch){
+      const it={uid:'i'+(S.itemSeq++),slot:'suit',tier:'C5',name:'官方授权C服(借)',q:98,dur:150,maxDur:150,emotion:0,paid:0,official:true,borrowed:true};
+      ch.eq.suit.push(it); // ★ 5.0：借用C服入仓库，可正常参拍
+      if(!ch.active.suit)ch.active.suit=it.uid;
+      log('👗 获得官方C服（借）使用权，已存入仓库','pos');
+    }
+    S.prompt={title:'😐 得寸进尺',body:'一周后：「上次那件衣服还在我这儿，这次……想要的话，陪我去拍一组私房吧，报酬¥1500。」',buttons:[
+      {label:'😰 答应拍摄（+¥1500，心态-15，擦边+15）',fn:'hxr2(1)'},
+      {label:'🚫 拒绝',fn:'hxr2(0)'},
+    ]};
+  }else{
+    S.mood=clamp(S.mood-3,0,100);S.chain=null;S.prompt=null;
+    log('🚫 拒绝了「好心人」，心态-3','neg');
+  }
+  render();
+}
+function hxr2(accept){
+  if(accept){
+    S.money+=1500;S.cumIncome+=1500;S.mood=clamp(S.mood-15,0,100);S.edge=clamp(S.edge+15,0,100);S.chain.stage=2;
+    S.prompt={title:'🔗 收网',body:'此后对方每周来要「见面」，顺从则+¥500但心态-8。已顺从'+S.chain.obey+'周。',buttons:[
+      {label:'😰 顺从（+¥500，心态-8）',fn:'hxr3(1)'},
+      {label:'🦎 拒绝（断尾自救）',fn:'hxr3(0)'},
+    ]};
+  }else{S.chain=null;S.prompt=null;removeBorrowed();log('🚫 拒绝了，链条终止（收回借用的C服）','pos');}
+  render();
+}
+function hxr3(obey){
+  if(obey){
+    S.money+=500;S.cumIncome+=500;S.mood=clamp(S.mood-8,0,100);S.chain.obey++;
+    if(S.chain.obey>=4){S.chain=null;S.prompt=null;triggerEnding('D-01');return;}
+    if(S.mood<=0){S.chain=null;S.prompt=null;triggerEnding('E-08');return;}
+    S.prompt={title:'😰 继续顺从？',body:'对方又来了。已顺从'+S.chain.obey+'/4周。',buttons:[
+      {label:'😰 顺从（+¥500，心态-8）',fn:'hxr3(1)'},
+      {label:'🦎 拒绝（断尾自救）',fn:'hxr3(0)'},
+    ]};
+    render();
+  }else{
+    S.chain=null;S.prompt=null;S.rep=clamp(S.rep+5,-100,100);S.mood=clamp(S.mood-5,0,100);
+    removeBorrowed();
+    log('🦎 断尾求生！口碑+5（收回借用的C服）','pos');
+    triggerEnding('R-01');
+  }
+}
+function tlChainStart(){
+  if(S.chain)return;
+  S.chain={id:'tl',silent:0};
+  S.mood=clamp(S.mood-10,0,100);
+  S.prompt={title:'🖼️ 盗图发现',body:'有人盗用你的cos照做头像/商用。心态-10。',buttons:[
+    {label:'⚖️ 公证存证（-¥200，获证据）',fn:'tl(1)'},
+    {label:'📋 平台投诉（免费，50%解决）',fn:'tl(2)'},
+    {label:'😶 无视（心态持续流失）',fn:'tl(0)'},
+  ]};
+  render();
+}
+function tl(opt){
+  if(opt===1){
+    if(S.money<200){alert('钱不够，无法公证');return;}
+    S.money-=200;S.flags.tlEvidence=true;S.chain=null;
+    S.prompt={title:'⚖️ 维权',body:'发起诉讼：成本¥2000，胜诉率'+(S.flags.tlEvidence?80:30)+'%。',buttons:[
+      {label:'⚡ 起诉（-¥2000，耗时4周）',fn:'tlSue()'},
+      {label:'🏳️ 算了',fn:'tlGiveUp()'},
+    ]};
+    render();return;
+  }
+  if(opt===2){if(chance(0.5)){log('✅ 平台投诉成功','pos');S.chain=null;S.prompt=null;render();return;}log('❌ 平台投诉失败','neg');}
+  // 无视 → 进入连续隐忍：每周-8心态，4周后「沉默」结局
+  S.flags.tlSuffer=true;S.flags.tlSufferWeeks=0;
+  S.chain=null;S.prompt=null;
+  log('😶 你选择无视。盗图者仍在传播你的照片（连续隐忍开始，每周心态-8，4周后沉默）','neg');
+  render();
+}
+function tlGiveUp(){S.prompt=null;S.chain=null;render();}
+function tlContinue(){S.prompt=null;render();}
+function tlSue(){
+  if(S.money<2000){alert('钱不够');return;}
+  S.money-=2000;S.cumSpend+=2000;
+  if(chance(S.flags.tlEvidence?0.8:0.3)){
+    const g=rnd(2000,8000);S.money+=g;S.cumIncome+=g;S.rep=clamp(S.rep+10,-100,100);S.mood=clamp(S.mood+20,0,100);
+    S.prompt=null;S.chain=null;S.flags.tlSuffer=false;
+    log('⚡ 维权胜诉！赔偿+'+fmt(g)+'，口碑+10','pos');
+    triggerEnding('R-02');
+  }else{
+    S.mood=clamp(S.mood-15,0,100);S.prompt=null;S.chain=null;
+    if(S.mood<=0){S.flags.tlSuffer=false;triggerEnding('D-02');return;}
+    log('😞 维权败诉，心态-15（隐忍状态继续）','neg');
+    render();
+  }
+}
+function gkChainStart(){
+  if(S.chain)return;
+  S.chain={id:'gk'};
+  S.prompt={title:'👁️ 异常私信',body:'有陌生账号频繁给你发定位附近的私信，你感到不安。',buttons:[
+    {label:'🔒 隐私设置（免费）',fn:'gk(1)'},
+    {label:'🚫 拉黑',fn:'gk(2)'},
+    {label:'😶 无视',fn:'gk(0)'},
+  ]};
+}
+function gk(opt){
+  if(opt===1){S.chain=null;S.prompt=null;log('🔒 已做隐私设置','pos');render();return;}
+  if(opt===2){if(chance(0.5)){log('✅ 拉黑有效','pos');S.chain=null;S.prompt=null;render();return;}}
+  if(opt===3||opt===4){
+    if(opt===4)S.mood=clamp(S.mood+10,0,100);
+    S.chain=null;S.prompt=null;S.mood=clamp(S.mood+15,0,100);
+    log('✅ 正确应对！心态+15','pos');
+    triggerEnding('R-04');return;
+  }
+  if(opt===5){S.chain=null;S.prompt=null;log('🐦 你退缩了，从此生活在恐惧之中','neg');triggerEnding('D-04');return;} // ★ 修复：退缩原本只写了一个无用标记，黑暗结局D-04永远无法触发
+  S.mood=clamp(S.mood-20,0,100);
+  if(S.mood<=0){S.chain=null;S.prompt=null;triggerEnding('E-08');return;}
+  S.prompt={title:'🏚️ 蹲点',body:'对方出现在你常去的地点。心态-20。',buttons:[
+    {label:'🚨 报警',fn:'gk(3)'},
+    {label:'👯 告知室友（心态+10）',fn:'gk(4)'},
+    {label:'🐦 退缩（惊弓之鸟）',fn:'gk(5)'},
+  ]};
+  render();
+}
+
+/* ==================== 启动 ==================== */
+window.onerror=function(msg,src,line,col){
+  try{
+    const el=document.getElementById('main');
+    if(el)el.innerHTML='<div class="card" style="margin:20px;border:2px solid var(--red)"><h3>⚠️ 脚本运行出错</h3><div class="sub">'+String(msg)+'</div><div class="small">位置：第'+line+'行，第'+col+'列</div></div>';
+  }catch(e){}
+  return false;
+};
+view='title';
+render();
+</script>
+</body>
+</html>
